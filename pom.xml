@@ -56,7 +56,7 @@
         <java.version>1.8</java.version>
         <skipTests>false</skipTests>
         <sonar.language>java</sonar.language>
-        <apache.commons.lang.version>3.5</apache.commons.lang.version>
+        <apache.commons.lang.version>3.18.0</apache.commons.lang.version>
         <maven.scm.plugin.version>1.9.5</maven.scm.plugin.version>
     </properties>
 
