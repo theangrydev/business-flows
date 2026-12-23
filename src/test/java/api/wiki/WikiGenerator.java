@@ -59,9 +59,9 @@ import static java.util.Arrays.stream;
 import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
-import static org.apache.commons.lang3.StringEscapeUtils.escapeHtml4;
 import static org.apache.commons.lang3.StringUtils.*;
-import static org.apache.commons.lang3.text.WordUtils.uncapitalize;
+import static org.apache.commons.text.StringEscapeUtils.escapeHtml4;
+import static org.apache.commons.text.WordUtils.uncapitalize;
 
 //TODO: refactor before this gets out of hand
 public class WikiGenerator {
