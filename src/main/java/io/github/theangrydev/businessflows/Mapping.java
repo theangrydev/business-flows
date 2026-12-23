@@ -45,6 +45,7 @@ public interface Mapping<Old, New> {
      * Map the old type to itself unchanged
      *
      * @param <Old> The old type
+     * @param <New> The new type (the old type or a super type of it)
      * @return The identity mapping
      */
     @ApiFeature(since = VERSION_6_0_0, stability = STABLE)
