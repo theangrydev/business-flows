@@ -29,7 +29,7 @@ public class SessionExampleTest {
 
     enum Problem { EXPIRED, BANNED }
 
-    record Session(String user, boolean renewed) { }
+    record Session(String token, boolean renewed) { }
 
     static class Sessions {
 
@@ -44,12 +44,12 @@ public class SessionExampleTest {
             return switch (token) {
                 case "old" -> HappyPath.sadPath(Problem.EXPIRED);
                 case "bad" -> HappyPath.sadPath(Problem.BANNED);
-                default -> HappyPath.happyPath(new Session("ada", false));
+                default -> HappyPath.happyPath(new Session(token, false));
             };
         }
 
         private HappyPath<Session, Problem> renew(String token) {
-            return HappyPath.happyPath(new Session("ada", true));
+            return HappyPath.happyPath(new Session(token, true));
         }
     }
 
@@ -57,8 +57,8 @@ public class SessionExampleTest {
 
     @Test
     public void onlyAnExpiredSessionIsRenewed() {
-        assertThat(sessions.resume("good").getHappy()).isEqualTo(new Session("ada", false));
-        assertThat(sessions.resume("old").getHappy()).isEqualTo(new Session("ada", true));
+        assertThat(sessions.resume("good").getHappy()).isEqualTo(new Session("good", false));
+        assertThat(sessions.resume("old").getHappy()).isEqualTo(new Session("old", true));
         assertThat(sessions.resume("bad").getSad()).isEqualTo(Problem.BANNED);
     }
 }

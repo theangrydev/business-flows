@@ -23,7 +23,7 @@
 
     <groupId>io.github.theangrydev</groupId>
     <artifactId>business-flows</artifactId>
-    <version>10.3.1-SNAPSHOT</version>
+    <version>11.0.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>business-flows</name>
@@ -53,14 +53,14 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <java.version>1.8</java.version>
+        <!-- The oldest Java that the library works with. The build itself needs a newer one: see the enforcer plugin -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <!-- To see every warning at once: mvn verify -Dmaven.compiler.failOnWarning=false -->
+        <maven.compiler.failOnWarning>true</maven.compiler.failOnWarning>
         <skipTests>false</skipTests>
-        <sonar.language>java</sonar.language>
+        <error.prone.version>2.54.0</error.prone.version>
+        <pmd.version>7.30.0</pmd.version>
     </properties>
-
-    <prerequisites>
-        <maven>3.0.4</maven>
-    </prerequisites>
 
     <dependencies>
         <!-- Test dependencies -->
@@ -68,12 +68,6 @@
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
             <version>4.13.2</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-core</artifactId>
-            <version>1.10.19</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -92,16 +86,20 @@
 
     <build>
         <plugins>
+            <!-- Error Prone also needs the options in .mvn/jvm.config -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.5</version>
+                <version>3.16.0</version>
                 <configuration>
-                    <compilerId>javac-with-errorprone</compilerId>
-                    <forceJavacCompilerUse>true</forceJavacCompilerUse>
                     <showWarnings>true</showWarnings>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>com.google.errorprone</groupId>
+                            <artifactId>error_prone_core</artifactId>
+                            <version>${error.prone.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
                 <executions>
                     <execution>
@@ -111,8 +109,11 @@
                         </goals>
                         <configuration>
                             <compilerArgs>
-                                <arg>-Werror</arg>
                                 <arg>-Xlint:all</arg>
+                                <arg>-XDcompilePolicy=simple</arg>
+                                <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+                                <arg>--should-stop=ifError=FLOW</arg>
+                                <arg>-Xplugin:ErrorProne</arg>
                             </compilerArgs>
                         </configuration>
                     </execution>
@@ -123,32 +124,23 @@
                         </goals>
                         <configuration>
                             <compilerArgs>
-                                <arg>-Werror</arg>
                                 <arg>-Xlint:all</arg>
-                                <arg>-Xep:ClassCanBeStatic:OFF</arg>
+                                <arg>-XDcompilePolicy=simple</arg>
+                                <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+                                <arg>--should-stop=ifError=FLOW</arg>
+                                <!-- The last three are about names and layout, in tests whose types are only examples -->
+                                <arg>-Xplugin:ErrorProne -Xep:ClassCanBeStatic:OFF -Xep:StringConcatToTextBlock:OFF -Xep:AvoidCommonTypeNames:OFF -Xep:BadImport:OFF</arg>
                             </compilerArgs>
                         </configuration>
                     </execution>
                 </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.codehaus.plexus</groupId>
-                        <artifactId>plexus-compiler-javac-errorprone</artifactId>
-                        <version>2.8.1</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>com.google.errorprone</groupId>
-                        <artifactId>error_prone_core</artifactId>
-                        <version>2.0.14</version>
-                    </dependency>
-                </dependencies>
             </plugin>
 
             <!-- Detect duplicate classes -->
             <plugin>
                 <groupId>org.basepom.maven</groupId>
                 <artifactId>duplicate-finder-maven-plugin</artifactId>
-                <version>1.2.1</version>
+                <version>2.0.1</version>
                 <executions>
                     <execution>
                         <id>default</id>
@@ -164,39 +156,19 @@
                     <checkCompileClasspath>true</checkCompileClasspath>
                     <checkRuntimeClasspath>true</checkRuntimeClasspath>
                     <checkTestClasspath>true</checkTestClasspath>
-                    <ignoredClassPatterns>
-                        <!-- Every Java 9+ library has one, and Java 8 never loads it -->
-                        <ignoredClassPattern>(.*\.)?module-info$</ignoredClassPattern>
-                    </ignoredClassPatterns>
                 </configuration>
             </plugin>
 
             <!-- PMD -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jxr-plugin</artifactId>
-                <version>2.5</version>
-                <configuration>
-                    <skip>${skipTests}</skip>
-                </configuration>
-                <executions>
-                    <execution>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>jxr</goal>
-                            <goal>test-jxr</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-pmd-plugin</artifactId>
-                <version>3.6</version>
+                <version>3.28.0</version>
                 <configuration>
                     <skip>${skipTests}</skip>
                     <verbose>true</verbose>
                     <printFailingErrors>true</printFailingErrors>
+                    <linkXRef>false</linkXRef>
                     <rulesets>
                         <ruleset>${project.basedir}/pmd/pmd-ruleset.xml</ruleset>
                     </rulesets>
@@ -209,20 +181,30 @@
                         </goals>
                     </execution>
                 </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>net.sourceforge.pmd</groupId>
+                        <artifactId>pmd-core</artifactId>
+                        <version>${pmd.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>net.sourceforge.pmd</groupId>
+                        <artifactId>pmd-java</artifactId>
+                        <version>${pmd.version}</version>
+                    </dependency>
+                </dependencies>
             </plugin>
 
-            <!-- FindBugs -->
+            <!-- SpotBugs -->
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>findbugs-maven-plugin</artifactId>
-                <version>3.0.3</version>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>4.10.5.0</version>
                 <configuration>
                     <skip>${skipTests}</skip>
                     <effort>Max</effort>
                     <threshold>Low</threshold>
-                    <xmlOutput>true</xmlOutput>
-                    <excludeFilterFile>${project.basedir}/findbugs/findbugs-excludes.xml</excludeFilterFile>
-                    <findbugsXmlOutputDirectory>${project.build.directory}/findbugs</findbugsXmlOutputDirectory>
+                    <excludeFilterFile>${project.basedir}/spotbugs/spotbugs-excludes.xml</excludeFilterFile>
                     <maxHeap>2048</maxHeap>
                 </configuration>
                 <executions>
@@ -239,7 +221,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.7.7.201606060606</version>
+                <version>0.8.16</version>
                 <executions>
                     <execution>
                         <id>jacoco-prepare-agent</id>
@@ -261,7 +243,7 @@
             <plugin>
                 <groupId>org.pitest</groupId>
                 <artifactId>pitest-maven</artifactId>
-                <version>1.1.11</version>
+                <version>1.31.0</version>
                 <configuration>
                     <skip>${skipTests}</skip>
                     <threads>1</threads>
@@ -273,7 +255,12 @@
                     <timeoutConstant>3000</timeoutConstant>
                     <mutators>
                         <mutator>INVERT_NEGS</mutator>
-                        <mutator>RETURN_VALS</mutator>
+                        <!-- These five replaced RETURN_VALS -->
+                        <mutator>EMPTY_RETURNS</mutator>
+                        <mutator>FALSE_RETURNS</mutator>
+                        <mutator>TRUE_RETURNS</mutator>
+                        <mutator>NULL_RETURNS</mutator>
+                        <mutator>PRIMITIVE_RETURNS</mutator>
                         <mutator>MATH</mutator>
                         <mutator>VOID_METHOD_CALLS</mutator>
                         <mutator>NEGATE_CONDITIONALS</mutator>
@@ -301,11 +288,11 @@
                 </executions>
             </plugin>
 
-            <!-- Enforce sensible dependency resolution -->
+            <!-- Enforce sensible dependency resolution, and the versions that the build needs -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
-                <version>1.4.1</version>
+                <version>3.7.0</version>
                 <executions>
                     <execution>
                         <id>enforce-sensible-dependency-resolution</id>
@@ -315,6 +302,13 @@
                         </goals>
                         <configuration>
                             <rules>
+                                <requireMavenVersion>
+                                    <version>3.9.0</version>
+                                </requireMavenVersion>
+                                <requireJavaVersion>
+                                    <!-- Error Prone needs it. The library itself is compiled for maven.compiler.release -->
+                                    <version>21</version>
+                                </requireJavaVersion>
                                 <dependencyConvergence>
                                     <!-- This ensures that there is no ambiguity in the versions that are used -->
                                 </dependencyConvergence>
@@ -331,13 +325,37 @@
             <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
-                <version>3.0</version>
+                <version>5.1.2</version>
                 <configuration>
                     <properties>
                         <copyright.owner>Liam Williams</copyright.owner>
                         <copyright.owner.email>liam.williams@zoho.com</copyright.owner.email>
                         <copyright.year>2016-2017</copyright.year>
                     </properties>
+                    <mapping>
+                        <java>SLASHSTAR_STYLE</java>
+                    </mapping>
+                    <licenseSets>
+                        <licenseSet>
+                            <header>${project.basedir}/license-header/license-header.txt</header>
+                            <excludes>
+                                <exclude>NOTICE.txt</exclude>
+                                <exclude>README.md</exclude>
+                                <exclude>LICENSE.txt</exclude>
+                                <exclude>license-header/**</exclude>
+                                <exclude>src/test/resources/**</exclude>
+                                <exclude>src/main/resources/**</exclude>
+                                <exclude>.*yml</exclude>
+                                <exclude>.mvn/**</exclude>
+                            </excludes>
+                        </licenseSet>
+                        <licenseSet>
+                            <header>${project.basedir}/license-header/notice-header.txt</header>
+                            <includes>
+                                <include>NOTICE.txt</include>
+                            </includes>
+                        </licenseSet>
+                    </licenseSets>
                 </configuration>
                 <executions>
                     <execution>
@@ -347,36 +365,6 @@
                             <goal>format</goal>
                             <goal>check</goal>
                         </goals>
-                        <configuration>
-                            <excludes>
-                                <exclude>NOTICE.txt</exclude>
-                                <exclude>README.md</exclude>
-                                <exclude>LICENSE.txt</exclude>
-                                <exclude>license-header/**</exclude>
-                                <exclude>src/test/resources/**</exclude>
-                                <exclude>src/main/resources/**</exclude>
-                                <exclude>.*yml</exclude>
-                                <exclude>sonar-project.properties</exclude>
-                            </excludes>
-                            <header>${project.basedir}/license-header/license-header.txt</header>
-                            <mapping>
-                                <java>SLASHSTAR_STYLE</java>
-                            </mapping>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>add-notice-header</id>
-                        <phase>process-sources</phase>
-                        <goals>
-                            <goal>format</goal>
-                            <goal>check</goal>
-                        </goals>
-                        <configuration>
-                            <header>${project.basedir}/license-header/notice-header.txt</header>
-                            <includes>
-                                <include>NOTICE.txt</include>
-                            </includes>
-                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -384,75 +372,48 @@
 
         <pluginManagement>
             <plugins>
-                <!-- Sonar analysis -->
-                <plugin>
-                    <groupId>org.sonarsource.scanner.maven</groupId>
-                    <artifactId>sonar-maven-plugin</artifactId>
-                    <version>3.2</version>
-                </plugin>
-
-                <!-- Configuration for release:clean release:prepare and release:perform -->
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-release-plugin</artifactId>
-                    <version>2.5.3</version>
-                    <configuration>
-                        <mavenExecutorId>forked-path</mavenExecutorId>
-                        <autoVersionSubmodules>true</autoVersionSubmodules>
-                        <useReleaseProfile>false</useReleaseProfile>
-                        <releaseProfiles>release</releaseProfiles>
-                        <goals>deploy</goals>
-                        <arguments>-Prelease</arguments>
-                    </configuration>
-                </plugin>
-
                 <!-- Specify default plugin versions -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-clean-plugin</artifactId>
-                    <version>3.0.0</version>
+                    <version>3.5.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-deploy-plugin</artifactId>
-                    <version>2.8.2</version>
+                    <version>3.2.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-install-plugin</artifactId>
-                    <version>2.5.2</version>
+                    <version>3.2.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-jar-plugin</artifactId>
-                    <version>2.6</version>
+                    <version>3.5.1</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-resources-plugin</artifactId>
-                    <version>2.7</version>
+                    <version>3.5.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-site-plugin</artifactId>
-                    <version>3.4</version>
+                    <version>3.22.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
-                    <version>2.19.1</version>
-                </plugin>
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-source-plugin</artifactId>
-                    <version>3.0</version>
+                    <version>3.7.0</version>
                 </plugin>
             </plugins>
         </pluginManagement>
     </build>
 
     <profiles>
-        <!-- Check for updates -->
+        <!-- Check for updates: mvn validate -Pcheck-for-updates -->
         <profile>
             <id>check-for-updates</id>
             <build>
@@ -460,7 +421,17 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>versions-maven-plugin</artifactId>
-                        <version>2.2</version>
+                        <version>2.26.0</version>
+                        <configuration>
+                            <ruleSet>
+                                <ignoreVersions>
+                                    <ignoreVersion>
+                                        <type>regex</type>
+                                        <version>(?i).*[.-](alpha|beta|m|rc|cr)[.-]?\d*(-.*)?</version>
+                                    </ignoreVersion>
+                                </ignoreVersions>
+                            </ruleSet>
+                        </configuration>
                         <executions>
                             <execution>
                                 <id>check-for-updates</id>
@@ -477,7 +448,7 @@
             </build>
         </profile>
 
-        <!-- Release -->
+        <!-- Release: builds the sources and javadoc jars. Signing and uploading are done outside Maven -->
         <profile>
             <id>release</id>
             <build>
@@ -485,7 +456,7 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-source-plugin</artifactId>
-                        <version>2.1.2</version>
+                        <version>3.4.0</version>
                         <executions>
                             <execution>
                                 <id>attach-sources</id>
@@ -499,7 +470,7 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-javadoc-plugin</artifactId>
-                        <version>2.10.3</version>
+                        <version>3.12.0</version>
                         <configuration>
                             <encoding>${project.build.sourceEncoding}</encoding>
                             <failOnError>true</failOnError>
@@ -513,57 +484,8 @@
                             </execution>
                         </executions>
                     </plugin>
-
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-gpg-plugin</artifactId>
-                        <version>1.6</version>
-                        <executions>
-                            <execution>
-                                <id>sign-artifacts</id>
-                                <phase>verify</phase>
-                                <goals>
-                                    <goal>sign</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.sonatype.plugins</groupId>
-                        <artifactId>nexus-staging-maven-plugin</artifactId>
-                        <version>1.6.7</version>
-                        <extensions>true</extensions>
-                        <configuration>
-                            <serverId>ossrh</serverId><!-- This is a <server> set in my ~/.m2/settings.xml -->
-                            <nexusUrl>https://oss.sonatype.org/</nexusUrl>
-                            <autoReleaseAfterClose>true</autoReleaseAfterClose>
-                        </configuration>
-                    </plugin>
                 </plugins>
             </build>
         </profile>
     </profiles>
-
-    <dependencyManagement>
-        <!-- Clarify ambiguous dependencies -->
-        <dependencies>
-            <dependency>
-                <groupId>org.hamcrest</groupId>
-                <artifactId>hamcrest-core</artifactId>
-                <version>1.3</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-
-    <distributionManagement>
-        <snapshotRepository>
-            <id>ossrh</id>
-            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
-        </snapshotRepository>
-        <repository>
-            <id>ossrh</id>
-            <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
-        </repository>
-    </distributionManagement>
 </project>

@@ -62,7 +62,7 @@ public interface BusinessFlow<Happy, Sad> extends BusinessCase<Happy, Sad> {
     HappyPath<Happy, Sad> ifHappy();
 
     /**
-     * @return true if the underlying business case is a {@link HappyCase}, false otherwise
+     * {@return true if the underlying business case is a {@link HappyCase}, false otherwise}
      */
     @ApiFeature(since = VERSION_8_2_0, stability = STABLE)
     default boolean isHappy() {
@@ -70,7 +70,7 @@ public interface BusinessFlow<Happy, Sad> extends BusinessCase<Happy, Sad> {
     }
 
     /**
-     * @return true if the underlying business case is a {@link SadCase}, false otherwise
+     * {@return true if the underlying business case is a {@link SadCase}, false otherwise}
      */
     @ApiFeature(since = VERSION_8_2_0, stability = STABLE)
     default boolean isSad() {
@@ -78,7 +78,7 @@ public interface BusinessFlow<Happy, Sad> extends BusinessCase<Happy, Sad> {
     }
 
     /**
-     * @return true if the underlying business case is a {@link SadCase}, false otherwise
+     * {@return true if the underlying business case is a {@link TechnicalFailureCase}, false otherwise}
      */
     @ApiFeature(since = VERSION_10_3_0, stability = STABLE)
     default boolean isTechnicalFailure() {
@@ -86,7 +86,8 @@ public interface BusinessFlow<Happy, Sad> extends BusinessCase<Happy, Sad> {
     }
 
     /**
-     * @return If the underlying business case is a {@link HappyCase} then the {@link Happy} object, else an {@link IllegalStateException}
+     * {@return the {@link Happy} object, if the underlying business case is a {@link HappyCase}}
+     *
      * @throws IllegalStateException If the underlying business case is not a {@link HappyCase}
      */
     @ApiFeature(since = VERSION_8_2_0, stability = STABLE)
@@ -95,7 +96,8 @@ public interface BusinessFlow<Happy, Sad> extends BusinessCase<Happy, Sad> {
     }
 
     /**
-     * @return If the underlying business case is a {@link SadCase} then the {@link Sad} object, else an {@link IllegalStateException}
+     * {@return the {@link Sad} object, if the underlying business case is a {@link SadCase}}
+     *
      * @throws IllegalStateException If the underlying business case is not a {@link SadCase}
      */
     @ApiFeature(since = VERSION_8_2_0, stability = STABLE)
@@ -104,7 +106,8 @@ public interface BusinessFlow<Happy, Sad> extends BusinessCase<Happy, Sad> {
     }
 
     /**
-     * @return If the underlying business case is a {@link TechnicalFailureCase} then the {@link Exception} object, else an {@link IllegalStateException}
+     * {@return the {@link Exception}, if the underlying business case is a {@link TechnicalFailureCase}}
+     *
      * @throws IllegalStateException If the underlying business case is not a {@link TechnicalFailureCase}
      */
     @ApiFeature(since = VERSION_10_3_0, stability = STABLE)

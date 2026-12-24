@@ -45,13 +45,13 @@ public @interface ApiFeature {
     ApiVersionHistory since();
 
     /**
-     * @return How stable this feature is.
+     * {@return how stable this feature is}
      */
     @ApiFeature(stability = EXPERIMENTAL, since = VERSION_10_2_0)
     ApiFeatureStability stability();
 
     /**
-     * @return Comments about the feature (e.g. if it is deprecated, what else to use instead).
+     * {@return comments about the feature (e.g. if it is deprecated, what else to use instead)}
      */
     @ApiFeature(stability = EXPERIMENTAL, since = VERSION_10_2_0)
     String comments() default "";

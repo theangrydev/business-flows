@@ -48,7 +48,7 @@ public class ImportExampleTest {
         }
 
         private HappyPath<Product, String> parse(String line) {
-            String[] columns = line.split(",");
+            String[] columns = line.split(",", -1);
             if (columns.length != 2) {
                 return HappyPath.sadPath(line + ": expected a name and a price");
             }

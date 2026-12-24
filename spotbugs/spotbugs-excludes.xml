@@ -20,14 +20,22 @@
 -->
 <!-- This file contains global exclusions for certain bugs types -->
 <FindBugsFilter
-        xmlns="http://findbugs.sourceforge.net/filter/3.0.0"
+        xmlns="https://github.com/spotbugs/filter/3.0.0"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://findbugs.sourceforge.net/filter/3.0.0 https://findbugs.googlecode.com/git/findbugs/etc/findbugsfilter.xsd">
+        xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
 
     <!-- These bugs are already tested by the PMD rules -->
     <Match>
         <Or>
             <BugPattern name="NM_CLASS_NAMING_CONVENTION"/>
+        </Or>
+    </Match>
+
+    <!-- These are part of the API design choices, as in the PMD rules -->
+    <Match>
+        <Or>
+            <BugPattern name="THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION"/>
+            <BugPattern name="THROWS_METHOD_THROWS_RUNTIMEEXCEPTION"/>
         </Or>
     </Match>
 </FindBugsFilter>

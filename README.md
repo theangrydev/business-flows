@@ -172,7 +172,7 @@ void run(List<String> lines) {
 }
 
 private HappyPath<Product, String> parse(String line) {
-    String[] columns = line.split(",");
+    String[] columns = line.split(",", -1);
     if (columns.length != 2) {
         return HappyPath.sadPath(line + ": expected a name and a price");
     }
@@ -215,6 +215,7 @@ If a step throws, the flow becomes a technical failure at that step, and the ste
 The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), to help you identify non backwards-compatible changes when you are upgrading.
 
 ### 11.0.0 (not released yet)
+* Java 17 is now the oldest version supported. Version 10.3.0 still works with Java 8
 * A step that returns null is now a technical failure at that step, with a message that says which step it was, e.g. `The mapping given to 'map' returned null`. Before, `map(x -> null)` looked happy until `isHappy` or `toOptional` threw a `NullPointerException`. This is a breaking change if you relied on joining a null
 * When a step throws an `InterruptedException`, the thread is now left interrupted, so that the code further up can still find out that it was asked to stop. The result is a technical failure, as before
 * Added a `consume` method without a technical failure consumer, which throws an `IllegalStateException` instead, like the `join` method without a technical failure joiner (closes [#21](https://github.com/theangrydev/business-flows/issues/21))
