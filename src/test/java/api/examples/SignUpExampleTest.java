@@ -30,7 +30,7 @@ import static io.github.theangrydev.businessflows.ValidationPath.validators;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Shown in docs/index.html.
+ * Shown in README.md.
  */
 public class SignUpExampleTest {
 

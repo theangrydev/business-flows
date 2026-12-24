@@ -28,27 +28,26 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Every piece of Java in docs/index.html has to be in the test that it names, apart from the white space. So all of it
- * compiles, and all of it is run.
+ * Every piece of Java in README.md has to be in the test named in the comment above it, apart from the white space. So
+ * all of it compiles, and all of it is run.
  */
 public class DocumentationTest {
 
-    private static final Pattern EXAMPLE = Pattern.compile("<pre data-test=\"([^\"]+)\"><code>(.*?)</code></pre>", Pattern.DOTALL);
+    private static final Pattern EXAMPLE = Pattern.compile("<!-- test: (\\S+) -->\n```java\n(.*?)\n```\n", Pattern.DOTALL);
 
     @Test
     public void everyExampleIsInItsTest() throws IOException {
-        String page = Files.readString(Path.of("docs/index.html"));
-        Matcher example = EXAMPLE.matcher(page);
+        String readme = Files.readString(Path.of("README.md"));
+        Matcher example = EXAMPLE.matcher(readme);
 
         int examples = 0;
         while (example.find()) {
             String test = Files.readString(Path.of("src/test/java", example.group(1)));
-            String code = example.group(2).replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&");
-            assertThat(withoutWhiteSpace(test)).contains(withoutWhiteSpace(code));
+            assertThat(withoutWhiteSpace(test)).contains(withoutWhiteSpace(example.group(2)));
             examples++;
         }
 
-        assertThat(examples).isEqualTo(page.split("<pre data-test").length - 1);
+        assertThat(examples).isEqualTo(readme.split("```java").length - 1);
         assertThat(examples).isGreaterThan(0);
     }
 

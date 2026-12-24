@@ -29,7 +29,7 @@ import static io.github.theangrydev.businessflows.PotentialFailure.success;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Shown in docs/index.html.
+ * Shown in README.md.
  */
 public class CheckoutExampleTest {
 
