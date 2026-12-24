@@ -219,6 +219,7 @@ The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), t
 * A step that returns null is now a technical failure at that step, with a message that says which step it was, e.g. `The mapping given to 'map' returned null`. Before, `map(x -> null)` looked happy until `isHappy` or `toOptional` threw a `NullPointerException`. This is a breaking change if you relied on joining a null
 * When a step throws an `InterruptedException`, the thread is now left interrupted, so that the code further up can still find out that it was asked to stop. The result is a technical failure, as before
 * Added a `consume` method without a technical failure consumer, which throws an `IllegalStateException` instead, like the `join` method without a technical failure joiner (closes [#21](https://github.com/theangrydev/business-flows/issues/21))
+* If you compile with [Error Prone](https://errorprone.info), it now reports an error when a flow is left without an ending, e.g. when `peek` is the last call, because a failure would go unnoticed. End the flow with `join`, `consume` or `throwIt` (closes [#9](https://github.com/theangrydev/business-flows/issues/9))
 
 ### 10.3.0
 * Added `BusinessFlow.isTechnicalFailure` method to complement the existing `isHappy` and `isSad` methods
