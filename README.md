@@ -15,6 +15,35 @@ A combination of the Try monad and the Either monad, to help tame complex busine
 ### What is it?
 A small Java 8 library that can help you to model a 3-part (happy/sad/exception) business flow. No more try-catch blocks if you don't want to use them!
 
+### What does it look like?
+Before, an order that cannot be found is a null, a declined card is an exception, and a real failure is also an exception:
+```java
+public String orderPage(String orderId) {
+    try {
+        Order order = findOrder(orderId);
+        if (order == null) {
+            return "Sorry: there is no order " + orderId;
+        }
+        return "Paid: " + pay(order);
+    } catch (CardDeclinedException e) {
+        return "Sorry: " + e.getMessage();
+    } catch (Exception e) {
+        return "Something went wrong";
+    }
+}
+```
+After, `findOrder` and `pay` each return a `HappyPath` that is either happy or sad with a reason. `pay` only runs if the order was found, and the three endings are in one place:
+```java
+public String orderPage(String orderId) {
+    return HappyPath.happyPathAttempt(() -> findOrder(orderId))
+            .then(order -> pay(order))
+            .join(
+                    receipt -> "Paid: " + receipt,
+                    reason -> "Sorry: " + reason,
+                    technicalFailure -> "Something went wrong");
+}
+```
+
 ### When should I use it?
 If you have a flow that fits into the "two track" model, as spoken about by Scott W in his [Railyway Oriented Programming](https://fsharpforfunandprofit.com/rop) model, which this library owes a lot to. This library has 3 tracks instead of 2; the third is supposed to be reserved for "stuff that is never supposed to happen" in the form of uncaught exceptions.
 
@@ -36,6 +65,7 @@ The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), t
 ### 11.0.0 (not released yet)
 * A step that returns null is now a technical failure at that step, with a message that says which step it was, e.g. `The mapping given to 'map' returned null`. Before, `map(x -> null)` looked happy until `isHappy` or `toOptional` threw a `NullPointerException`. This is a breaking change if you relied on joining a null
 * When a step throws an `InterruptedException`, the thread is now left interrupted, so that the code further up can still find out that it was asked to stop. The result is a technical failure, as before
+* Added a `consume` method without a technical failure consumer, which throws an `IllegalStateException` instead, like the `join` method without a technical failure joiner (closes [#21](https://github.com/theangrydev/business-flows/issues/21))
 
 ### 10.3.0
 * Added `BusinessFlow.isTechnicalFailure` method to complement the existing `isHappy` and `isSad` methods
