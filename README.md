@@ -47,11 +47,11 @@ With business-flows, `findOrder` and `pay` each return a `HappyPath` that is eit
 ```java
 public String orderPage(String orderId) {
     return HappyPath.happyPathAttempt(() -> findOrder(orderId))
-            .then(order -> pay(order))
-            .join(
-                    receipt -> "Paid: " + receipt,
-                    reason -> "Sorry: " + reason,
-                    technicalFailure -> "Something went wrong");
+        .then(order -> pay(order))
+        .join(
+            receipt -> "Paid: " + receipt,
+            reason -> "Sorry: " + reason,
+            technicalFailure -> "Something went wrong");
 }
 ```
 
@@ -82,11 +82,11 @@ All the validators in a round run, so the user sees the whole list. The second r
 ```java
 String submit(SignUp form) {
     return ValidationPath.validateAll(form, this::hasAName, this::hasAnEmail, this::isAnAdult)
-            .validateAll(validators(this::emailIsFree))
-            .join(
-                    valid -> "Welcome, " + valid.name(),
-                    problems -> "Please fix: " + String.join(", ", problems),
-                    technicalFailure -> "Something went wrong, please try again");
+        .validateAll(validators(this::emailIsFree))
+        .join(
+            valid -> "Welcome, " + valid.name(),
+            problems -> "Please fix: " + String.join(", ", problems),
+            technicalFailure -> "Something went wrong, please try again");
 }
 
 private PotentialFailure<String> hasAName(SignUp form) {
@@ -101,10 +101,10 @@ Here the first refusal stops the flow. The sad side is an enum, so that callers 
 ```java
 HappyPath<Receipt, Refusal> buy(Basket basket) {
     return HappyPath.<Basket, Refusal>happyPath(basket)
-            .attempt(this::isNotEmpty)
-            .attempt(this::isInStock)
-            .then(this::charge)
-            .peek(receipt -> emails.add("You bought " + receipt.item()));
+        .attempt(this::isNotEmpty)
+        .attempt(this::isInStock)
+        .then(this::charge)
+        .peek(receipt -> emails.add("You bought " + receipt.item()));
 }
 
 private PotentialFailure<Refusal> isNotEmpty(Basket basket) {
@@ -118,19 +118,19 @@ The sad side can be the response itself. A lost database connection becomes a 50
 ```java
 Response get(String id, String user) {
     return HappyPath.<Optional<Customer>, Response>happyAttempt(() -> customers.find(id))
-            .then(found -> found.map(HappyPath::<Customer, Response>happyPath)
-                    .orElse(HappyPath.sadPath(new Response(404, "No such customer"))))
-            .then(customer -> allowed(customer, user))
-            .join(
-                    customer -> new Response(200, customer.name()),
-                    refusal -> refusal,
-                    technicalFailure -> new Response(500, "Please try again later"));
+        .then(found -> found.map(HappyPath::<Customer, Response>happyPath)
+            .orElse(HappyPath.sadPath(new Response(404, "No such customer"))))
+        .then(customer -> allowed(customer, user))
+        .join(
+            customer -> new Response(200, customer.name()),
+            refusal -> refusal,
+            technicalFailure -> new Response(500, "Please try again later"));
 }
 
 private HappyPath<Customer, Response> allowed(Customer customer, String user) {
     return customer.owner().equals(user)
-            ? HappyPath.happyPath(customer)
-            : HappyPath.sadPath(new Response(403, "Not your customer"));
+        ? HappyPath.happyPath(customer)
+        : HappyPath.sadPath(new Response(403, "Not your customer"));
 }
 ```
 
@@ -140,9 +140,9 @@ private HappyPath<Customer, Response> allowed(Customer customer, String user) {
 ```java
 HappyPath<Double, String> rate(String currency) {
     return HappyPath.<Double, String>happyAttempt(() -> service.latest(currency))
-            .ifTechnicalFailure()
-            .peek(failure -> log.add("Using yesterday's rate: " + failure.getMessage()))
-            .recover(failure -> yesterday.get(currency));
+        .ifTechnicalFailure()
+        .peek(failure -> log.add("Using yesterday's rate: " + failure.getMessage()))
+        .recover(failure -> yesterday.get(currency));
 }
 ```
 
@@ -152,9 +152,9 @@ An expired session is renewed. A banned user stays banned.
 ```java
 HappyPath<Session, Problem> resume(String token) {
     return open(token)
-            .ifSad()
-            .then(problem -> problem == Problem.EXPIRED ? renew(token) : HappyPath.sadPath(problem))
-            .ifHappy();
+        .ifSad()
+        .then(problem -> problem == Problem.EXPIRED ? renew(token) : HappyPath.sadPath(problem))
+        .ifHappy();
 }
 ```
 
@@ -165,9 +165,9 @@ HappyPath<Session, Problem> resume(String token) {
 void run(List<String> lines) {
     for (String line : lines) {
         parse(line).consume(
-                imported::add,
-                rejected::add,
-                failure -> failed.add(line + ": " + failure.getMessage()));
+            imported::add,
+            rejected::add,
+            failure -> failed.add(line + ": " + failure.getMessage()));
     }
 }
 
