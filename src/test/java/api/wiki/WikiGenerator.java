@@ -44,7 +44,6 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -66,25 +65,21 @@ import static org.apache.commons.text.WordUtils.uncapitalize;
 //TODO: refactor before this gets out of hand
 public class WikiGenerator {
 
-    private static final Pattern SNAPSHOT_VERSION_PATTERN = Pattern.compile(".*(\\d+)-SNAPSHOT");
+    private static final Pattern SNAPSHOT_VERSION_PATTERN = Pattern.compile(".*\\d+-SNAPSHOT");
 
     private static final String INDEX_PAGE = "index.md";
     private static final String MARKDOWN_FILE_EXTENSION = ".md";
 
-    private final String groupId;
-    private final String artifactId;
     private final String version;
 
-    public WikiGenerator(String groupId, String artifactId, String version) {
-        this.groupId = groupId;
-        this.artifactId = artifactId;
+    public WikiGenerator(String version) {
         this.version = version;
     }
 
     public static void main(String[] args) throws URISyntaxException, IOException, ParseException, NoSuchMethodException, XmlPullParserException {
         MavenXpp3Reader mavenXpp3Reader = new MavenXpp3Reader();
         Model model = mavenXpp3Reader.read(newBufferedReader(Paths.get("pom.xml"), UTF_8));
-        WikiGenerator wikiGenerator = new WikiGenerator(model.getGroupId(), model.getArtifactId(), model.getVersion());
+        WikiGenerator wikiGenerator = new WikiGenerator(model.getVersion());
         if (wikiGenerator.weAreReleasing()) {
             wikiGenerator.copyDocsToReleaseDirectory();
         }
@@ -160,20 +155,6 @@ public class WikiGenerator {
         }
     }
 
-    private static String latestReleasedVersion(String version) {
-        Matcher matcher = SNAPSHOT_VERSION_PATTERN.matcher(version);
-        if (matcher.matches()) {
-            // assume that if e.g. we are 10.1.8-SNAPSHOT then the most recent release was 10.1.7
-            // this works even for major bumps, e.g. 11.0.1-SNAPSHOT will mean 11.0.0 was just released
-            int patchVersion = Integer.parseInt(matcher.group(1));
-            String closestReleasePatch = String.valueOf(patchVersion - 1);
-            return version.replace(patchVersion + "-SNAPSHOT", closestReleasePatch);
-        } else {
-            // no SNAPSHOT means we are in the middle of a release, so use that version
-            return version;
-        }
-    }
-
     private void removeAllMarkdownFiles(Path wikiDirectory) throws IOException {
         Files.walk(wikiDirectory)
                 .sorted(Comparator.reverseOrder())
@@ -240,8 +221,8 @@ public class WikiGenerator {
         Path page = pageLocation(apiDocumentation.apiMethod).resolve(pageName + MARKDOWN_FILE_EXTENSION);
         String markup = pageTitle(pageDisplayName) + "\n"
                 + "TODO: this is just a generated example\n\n" // TODO: remove once this is live properly
-                + hyperLink("javadoc", javaDocLink(apiDocumentation.apiMethod)) + " "
-                + hyperLink("usage tests", usageLink(apiDocumentation.apiTest)) + "\n\n"
+                + hyperLink("source", sourceLink("main", apiDocumentation.apiMethod.getDeclaringClass())) + " "
+                + hyperLink("usage tests", sourceLink("test", apiDocumentation.apiTest)) + "\n\n"
                 + "Added in version " + apiDocumentation.addedInVersion() + "\n\n"
                 + apiMarkup(apiDocumentation.apiTest);
         writePage(page, markup);
@@ -252,10 +233,10 @@ public class WikiGenerator {
         return wikiDirectory().resolve(className);
     }
 
-    private String usageLink(Class<?> apiTestClass) {
-        String packagePath = apiTestClass.getPackage().getName().replace('.', '/');
+    private String sourceLink(String sourceSet, Class<?> sourceClass) {
+        String packagePath = sourceClass.getPackage().getName().replace('.', '/');
         // always master copy, since there is only ever one live copy of the wiki site
-        return "https://github.com/theangrydev/business-flows/blob/" + blobBranch() + "/src/test/java/" + packagePath + "/" + apiTestClass.getSimpleName() + ".java";
+        return "https://github.com/theangrydev/business-flows/blob/" + blobBranch() + "/src/" + sourceSet + "/java/" + packagePath + "/" + sourceClass.getSimpleName() + ".java";
     }
 
     private String blobBranch() {
@@ -350,24 +331,6 @@ public class WikiGenerator {
         return "## " + camelCaseToSentence(methodDeclaration.getName()) + "\n"
                 + "```java\n" + methodContents(methodDeclaration) + "\n```\n"
                 + description(methodDeclaration.getJavaDoc());
-    }
-
-    private String javaDocLink(Method method) {
-        Class<?> declaringClass = method.getDeclaringClass();
-        Package aPackage = declaringClass.getPackage();
-        Class<?>[] parameterTypes = method.getParameterTypes();
-        String groupIdSlashes = groupId.replace('.', '/');
-        String packageSlashes = aPackage.getName().replace('.', '/');
-        String parameterSlashes = stream(parameterTypes).map(Class::getName).collect(joining("-", "", "-"));
-        String closestReleasedVersion = latestReleasedVersion(version);
-        return "https://oss.sonatype.org/service/local/repositories/releases/archive/"
-                + groupIdSlashes + "/"
-                + artifactId + "/"
-                + closestReleasedVersion + "/"
-                + artifactId + "-" + closestReleasedVersion + "-javadoc.jar/!/"
-                + packageSlashes + "/"
-                + declaringClass.getSimpleName() + ".html#"
-                + method.getName() + "-" + parameterSlashes;
     }
 
     private static String methodContents(MethodDeclaration methodDeclaration) {
