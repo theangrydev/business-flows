@@ -27,6 +27,7 @@ import static io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_7_6_
  * @param <Sad> The type of sad object that represents a failure
  */
 @ApiFeature(since = VERSION_3_0_0, stability = STABLE)
+@CheckReturnValue
 public interface PotentialFailure<Sad> extends WithOptional<Sad> {
 
     /**

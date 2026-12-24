@@ -29,6 +29,7 @@ import static java.util.Objects.requireNonNull;
  * A {@link HappyPath} is a {@link BusinessFlow} that is biased towards the result being {@link Happy}.
  */
 @ApiFeature(since = VERSION_1_0_0, stability = STABLE)
+@CheckReturnValue
 public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOptional<Happy> {
 
     /**

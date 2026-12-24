@@ -24,6 +24,7 @@ import static io.github.theangrydev.businessflows.ApiVersionHistory.*;
  * A {@link SadPath} is a {@link BusinessFlow} that is biased towards the result being {@link Sad}.
  */
 @ApiFeature(since = VERSION_1_0_0, stability = STABLE)
+@CheckReturnValue
 public interface SadPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOptional<Sad> {
 
     /**

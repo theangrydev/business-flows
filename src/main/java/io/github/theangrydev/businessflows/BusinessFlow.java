@@ -30,6 +30,7 @@ import static io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_8_2_
  * @param <Sad>   The type of sad object this {@link BusinessFlow} may represent
  */
 @ApiFeature(since = VERSION_1_0_0, stability = STABLE)
+@CheckReturnValue
 public interface BusinessFlow<Happy, Sad> extends BusinessCase<Happy, Sad> {
 
     /**

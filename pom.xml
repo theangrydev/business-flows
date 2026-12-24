@@ -128,8 +128,8 @@
                                 <arg>-XDcompilePolicy=simple</arg>
                                 <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
                                 <arg>--should-stop=ifError=FLOW</arg>
-                                <!-- The last three are about names and layout, in tests whose types are only examples -->
-                                <arg>-Xplugin:ErrorProne -Xep:ClassCanBeStatic:OFF -Xep:StringConcatToTextBlock:OFF -Xep:AvoidCommonTypeNames:OFF -Xep:BadImport:OFF</arg>
+                                <!-- Tests of a single step ignore the flow on purpose. The last three are about names and layout, in tests whose types are only examples -->
+                                <arg>-Xplugin:ErrorProne -Xep:ClassCanBeStatic:OFF -Xep:CheckReturnValue:OFF -Xep:StringConcatToTextBlock:OFF -Xep:AvoidCommonTypeNames:OFF -Xep:BadImport:OFF</arg>
                             </compilerArgs>
                         </configuration>
                     </execution>
