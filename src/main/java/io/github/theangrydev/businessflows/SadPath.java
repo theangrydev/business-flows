@@ -22,6 +22,9 @@ import static io.github.theangrydev.businessflows.ApiVersionHistory.*;
 
 /**
  * A {@link SadPath} is a {@link BusinessFlow} that is biased towards the result being {@link Sad}.
+ *
+ * @param <Happy> The type of happy object this {@link SadPath} may represent
+ * @param <Sad>   The type of sad object this {@link SadPath} may represent
  */
 @ApiFeature(since = VERSION_1_0_0, stability = STABLE)
 @CheckReturnValue

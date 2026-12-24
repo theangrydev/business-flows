@@ -68,10 +68,10 @@ There is no point in using this if your flows are "all or nothing". If there are
 <dependency>
     <groupId>io.github.theangrydev</groupId>
     <artifactId>business-flows</artifactId>
-    <version>10.3.0</version>
+    <version>11.0.0</version>
 </dependency>
 ```
-Version 10.3.0 works with Java 8 or later. Version 11.0.0, which is not released yet, will need Java 17 or later.
+Version 11.0.0 needs Java 17 or later. For Java 8 to 16, use version 10.3.0.
 
 ## Examples
 Every piece of Java on this page is taken from a test that runs in every build. The examples below are in [src/test/java/api/examples](src/test/java/api/examples), with everything they need around them.
@@ -214,11 +214,12 @@ If a step throws, the flow becomes a technical failure at that step, and the ste
 ## Releases
 The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), to help you identify non backwards-compatible changes when you are upgrading.
 
-### 11.0.0 (not released yet)
+### 11.0.0
 * Java 17 is now the oldest version supported. Version 10.3.0 still works with Java 8
 * A step that returns null is now a technical failure at that step, with a message that says which step it was, e.g. `The mapping given to 'map' returned null`. Before, `map(x -> null)` looked happy until `isHappy` or `toOptional` threw a `NullPointerException`. This is a breaking change if you relied on joining a null
 * When a step throws an `InterruptedException`, the thread is now left interrupted, so that the code further up can still find out that it was asked to stop. The result is a technical failure, as before
 * Added a `consume` method without a technical failure consumer, which throws an `IllegalStateException` instead, like the `join` method without a technical failure joiner (closes [#21](https://github.com/theangrydev/business-flows/issues/21))
+* `Mapping.identity()` can now also map to a super type, e.g. `Mapping<Integer, Number>`. If you name its type yourself, as in `Mapping.<String>identity()`, take the `<String>` out
 * If you compile with [Error Prone](https://errorprone.info), it now reports an error when a flow is left without an ending, e.g. when `peek` is the last call, because a failure would go unnoticed. End the flow with `join`, `consume` or `throwIt` (closes [#9](https://github.com/theangrydev/business-flows/issues/9))
 
 ### 10.3.0
