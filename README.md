@@ -68,10 +68,10 @@ There is no point in using this if your flows are "all or nothing". If there are
 <dependency>
     <groupId>io.github.theangrydev</groupId>
     <artifactId>business-flows</artifactId>
-    <version>11.0.0</version>
+    <version>11.1.0</version>
 </dependency>
 ```
-Version 11.0.0 needs Java 17 or later. For Java 8 to 16, use version 10.3.0.
+Version 11 needs Java 17 or later. For Java 8 to 16, use version 10.3.0.
 
 ## Examples
 Every piece of Java on this page is taken from a test that runs in every build. The examples below are in [src/test/java/api/examples](src/test/java/api/examples), with everything they need around them.
@@ -237,7 +237,7 @@ This includes exceptions that the flow then recovers from, and their messages ma
 ## Releases
 The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), to help you identify non backwards-compatible changes when you are upgrading.
 
-### 11.1.0 (not released yet)
+### 11.1.0
 Everything here is new, and nothing that was there before has changed. The new methods and types are marked `BETA`, so they could still change.
 * `FlowCollectors.toEndings` and `FlowCollectors.toHappyPath` collect a stream of flows, either sorted by how they ended or into one flow
 * `HappyPath.combine` makes one object from 2 to 5 flows of different types, or keeps every reason why it can't
