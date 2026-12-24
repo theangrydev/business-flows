@@ -47,11 +47,11 @@ With business-flows, `findOrder` and `pay` each return a `HappyPath` that is eit
 ```java
 public String orderPage(String orderId) {
     return HappyPath.happyPathAttempt(() -> findOrder(orderId))
-            .then(order -> pay(order))
-            .join(
-                    receipt -> "Paid: " + receipt,
-                    reason -> "Sorry: " + reason,
-                    technicalFailure -> "Something went wrong");
+        .then(order -> pay(order))
+        .join(
+            receipt -> "Paid: " + receipt,
+            reason -> "Sorry: " + reason,
+            technicalFailure -> "Something went wrong");
 }
 ```
 
@@ -68,10 +68,10 @@ There is no point in using this if your flows are "all or nothing". If there are
 <dependency>
     <groupId>io.github.theangrydev</groupId>
     <artifactId>business-flows</artifactId>
-    <version>10.3.0</version>
+    <version>11.0.0</version>
 </dependency>
 ```
-Version 10.3.0 works with Java 8 or later. Version 11.0.0, which is not released yet, will need Java 17 or later.
+Version 11.0.0 needs Java 17 or later. For Java 8 to 16, use version 10.3.0.
 
 ## Examples
 Every piece of Java on this page is taken from a test that runs in every build. The examples below are in [src/test/java/api/examples](src/test/java/api/examples), with everything they need around them.
@@ -82,11 +82,11 @@ All the validators in a round run, so the user sees the whole list. The second r
 ```java
 String submit(SignUp form) {
     return ValidationPath.validateAll(form, this::hasAName, this::hasAnEmail, this::isAnAdult)
-            .validateAll(validators(this::emailIsFree))
-            .join(
-                    valid -> "Welcome, " + valid.name(),
-                    problems -> "Please fix: " + String.join(", ", problems),
-                    technicalFailure -> "Something went wrong, please try again");
+        .validateAll(validators(this::emailIsFree))
+        .join(
+            valid -> "Welcome, " + valid.name(),
+            problems -> "Please fix: " + String.join(", ", problems),
+            technicalFailure -> "Something went wrong, please try again");
 }
 
 private PotentialFailure<String> hasAName(SignUp form) {
@@ -101,10 +101,10 @@ Here the first refusal stops the flow. The sad side is an enum, so that callers 
 ```java
 HappyPath<Receipt, Refusal> buy(Basket basket) {
     return HappyPath.<Basket, Refusal>happyPath(basket)
-            .attempt(this::isNotEmpty)
-            .attempt(this::isInStock)
-            .then(this::charge)
-            .peek(receipt -> emails.add("You bought " + receipt.item()));
+        .attempt(this::isNotEmpty)
+        .attempt(this::isInStock)
+        .then(this::charge)
+        .peek(receipt -> emails.add("You bought " + receipt.item()));
 }
 
 private PotentialFailure<Refusal> isNotEmpty(Basket basket) {
@@ -118,19 +118,19 @@ The sad side can be the response itself. A lost database connection becomes a 50
 ```java
 Response get(String id, String user) {
     return HappyPath.<Optional<Customer>, Response>happyAttempt(() -> customers.find(id))
-            .then(found -> found.map(HappyPath::<Customer, Response>happyPath)
-                    .orElse(HappyPath.sadPath(new Response(404, "No such customer"))))
-            .then(customer -> allowed(customer, user))
-            .join(
-                    customer -> new Response(200, customer.name()),
-                    refusal -> refusal,
-                    technicalFailure -> new Response(500, "Please try again later"));
+        .then(found -> found.map(HappyPath::<Customer, Response>happyPath)
+            .orElse(HappyPath.sadPath(new Response(404, "No such customer"))))
+        .then(customer -> allowed(customer, user))
+        .join(
+            customer -> new Response(200, customer.name()),
+            refusal -> refusal,
+            technicalFailure -> new Response(500, "Please try again later"));
 }
 
 private HappyPath<Customer, Response> allowed(Customer customer, String user) {
     return customer.owner().equals(user)
-            ? HappyPath.happyPath(customer)
-            : HappyPath.sadPath(new Response(403, "Not your customer"));
+        ? HappyPath.happyPath(customer)
+        : HappyPath.sadPath(new Response(403, "Not your customer"));
 }
 ```
 
@@ -140,9 +140,9 @@ private HappyPath<Customer, Response> allowed(Customer customer, String user) {
 ```java
 HappyPath<Double, String> rate(String currency) {
     return HappyPath.<Double, String>happyAttempt(() -> service.latest(currency))
-            .ifTechnicalFailure()
-            .peek(failure -> log.add("Using yesterday's rate: " + failure.getMessage()))
-            .recover(failure -> yesterday.get(currency));
+        .ifTechnicalFailure()
+        .peek(failure -> log.add("Using yesterday's rate: " + failure.getMessage()))
+        .recover(failure -> yesterday.get(currency));
 }
 ```
 
@@ -152,9 +152,9 @@ An expired session is renewed. A banned user stays banned.
 ```java
 HappyPath<Session, Problem> resume(String token) {
     return open(token)
-            .ifSad()
-            .then(problem -> problem == Problem.EXPIRED ? renew(token) : HappyPath.sadPath(problem))
-            .ifHappy();
+        .ifSad()
+        .then(problem -> problem == Problem.EXPIRED ? renew(token) : HappyPath.sadPath(problem))
+        .ifHappy();
 }
 ```
 
@@ -165,9 +165,9 @@ HappyPath<Session, Problem> resume(String token) {
 void run(List<String> lines) {
     for (String line : lines) {
         parse(line).consume(
-                imported::add,
-                rejected::add,
-                failure -> failed.add(line + ": " + failure.getMessage()));
+            imported::add,
+            rejected::add,
+            failure -> failed.add(line + ": " + failure.getMessage()));
     }
 }
 
@@ -214,11 +214,12 @@ If a step throws, the flow becomes a technical failure at that step, and the ste
 ## Releases
 The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), to help you identify non backwards-compatible changes when you are upgrading.
 
-### 11.0.0 (not released yet)
+### 11.0.0
 * Java 17 is now the oldest version supported. Version 10.3.0 still works with Java 8
 * A step that returns null is now a technical failure at that step, with a message that says which step it was, e.g. `The mapping given to 'map' returned null`. Before, `map(x -> null)` looked happy until `isHappy` or `toOptional` threw a `NullPointerException`. This is a breaking change if you relied on joining a null
 * When a step throws an `InterruptedException`, the thread is now left interrupted, so that the code further up can still find out that it was asked to stop. The result is a technical failure, as before
 * Added a `consume` method without a technical failure consumer, which throws an `IllegalStateException` instead, like the `join` method without a technical failure joiner (closes [#21](https://github.com/theangrydev/business-flows/issues/21))
+* `Mapping.identity()` can now also map to a super type, e.g. `Mapping<Integer, Number>`. If you name its type yourself, as in `Mapping.<String>identity()`, take the `<String>` out
 * If you compile with [Error Prone](https://errorprone.info), it now reports an error when a flow is left without an ending, e.g. when `peek` is the last call, because a failure would go unnoticed. End the flow with `join`, `consume` or `throwIt` (closes [#9](https://github.com/theangrydev/business-flows/issues/9))
 
 ### 10.3.0

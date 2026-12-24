@@ -19,7 +19,9 @@
 name: Build
 
 on:
+  # Other branches are built by their pull request, so that each push is built once
   push:
+    branches: [master]
   pull_request:
 
 permissions:

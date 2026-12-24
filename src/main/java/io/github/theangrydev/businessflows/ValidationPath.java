@@ -29,6 +29,8 @@ import static io.github.theangrydev.businessflows.Mapping.identity;
  * A {@link ValidationPath} is a special kind of {@link HappyPath} that can accumulate several validation failures into
  * a list of {@link Sad}, if there are any failures.
  *
+ * @param <Happy>        The type of happy object this {@link ValidationPath} may represent
+ * @param <Sad>          The type of validation errors this {@link ValidationPath} may contain
  * @param <SadAggregate> The type that the list of {@link Sad} validation errors will be aggregated into
  */
 @ApiFeature(since = VERSION_1_0_0, stability = STABLE)
