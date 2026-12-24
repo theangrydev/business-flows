@@ -22,11 +22,14 @@ import java.util.List;
 
 import static io.github.theangrydev.businessflows.ApiFeatureStability.STABLE;
 import static io.github.theangrydev.businessflows.ApiVersionHistory.*;
+import static io.github.theangrydev.businessflows.TechnicalFailureCase.caught;
+import static java.util.Objects.requireNonNull;
 
 /**
  * A {@link HappyPath} is a {@link BusinessFlow} that is biased towards the result being {@link Happy}.
  */
 @ApiFeature(since = VERSION_1_0_0, stability = STABLE)
+@CheckReturnValue
 public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOptional<Happy> {
 
     /**
@@ -40,9 +43,9 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
     @ApiFeature(since = VERSION_2_5_0, stability = STABLE)
     static <Happy, Sad> HappyPath<Happy, Sad> happyPathAttempt(Attempt<? extends BusinessFlow<Happy, Sad>> happyPathAttempt) {
         try {
-            return happyPathAttempt.attempt().ifHappy();
+            return requireNonNull(happyPathAttempt.attempt(), "The attempt given to 'happyPathAttempt' returned null").ifHappy();
         } catch (Exception technicalFailure) {
-            return technicalFailure(technicalFailure);
+            return technicalFailure(caught(technicalFailure));
         }
     }
 
@@ -57,9 +60,9 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
     @ApiFeature(since = VERSION_2_5_0, stability = STABLE)
     static <Happy, Sad> HappyPath<Happy, Sad> happyAttempt(Attempt<Happy> attempt) {
         try {
-            return happyPath(attempt.attempt());
+            return happyPath(requireNonNull(attempt.attempt(), "The attempt given to 'happyAttempt' returned null"));
         } catch (Exception technicalFailure) {
-            return technicalFailure(technicalFailure);
+            return technicalFailure(caught(technicalFailure));
         }
     }
 
@@ -75,12 +78,12 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
     @ApiFeature(since = VERSION_2_5_0, stability = STABLE)
     static <Happy, Sad> HappyPath<Happy, Sad> happyAttempt(Attempt<Happy> attempt, Mapping<Exception, Sad> failureMapping) {
         try {
-            return happyPath(attempt.attempt());
+            return happyPath(requireNonNull(attempt.attempt(), "The attempt given to 'happyAttempt' returned null"));
         } catch (Exception technicalFailure) {
             try {
-                return sadPath(failureMapping.map(technicalFailure));
+                return sadPath(requireNonNull(failureMapping.map(caught(technicalFailure)), "The failure mapping given to 'happyAttempt' returned null"));
             } catch (Exception technicalFailureDuringFailureMapping) {
-                return technicalFailure(technicalFailureDuringFailureMapping);
+                return technicalFailure(caught(technicalFailureDuringFailureMapping));
             }
         }
     }

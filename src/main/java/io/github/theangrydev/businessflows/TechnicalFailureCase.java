@@ -33,6 +33,21 @@ class TechnicalFailureCase<Happy, Sad> implements BusinessCase<Happy, Sad> {
         this.technicalFailure = technicalFailure;
     }
 
+    /**
+     * Every step passes the {@link Exception} it catches through here, before turning it into a technical failure.
+     * Throwing an {@link InterruptedException} clears the interrupt flag of the thread, so it has to be set again for
+     * the code further up to find out that it was asked to stop.
+     *
+     * @param exception The {@link Exception} that was just caught on this thread
+     * @return The same {@link Exception}
+     */
+    static Exception caught(Exception exception) {
+        if (exception instanceof InterruptedException) {
+            Thread.currentThread().interrupt();
+        }
+        return exception;
+    }
+
     @Override
     public PotentialFailure<Sad> toPotentialFailure(Function<Exception, Sad> technicalFailureMapping) {
         return PotentialFailure.failure(technicalFailureMapping.apply(technicalFailure));

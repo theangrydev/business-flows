@@ -36,13 +36,14 @@ import static java.lang.String.format;
 public interface WithOptional<Content> {
 
     /**
-     * @return The {@link Optional} {@link Content}
+     * {@return the {@link Optional} {@link Content}}
      */
     @ApiFeature(since = VERSION_7_6_0, stability = STABLE)
     Optional<Content> toOptional();
 
     /**
-     * @return If the {@link Content} is present then the {@link Content}, else an {@link IllegalStateException}
+     * {@return the {@link Content}, if it is present}
+     *
      * @throws IllegalStateException If the underlying {@link Content} is not present
      */
     @ApiFeature(since = VERSION_7_6_0, stability = STABLE)
@@ -51,8 +52,9 @@ public interface WithOptional<Content> {
     }
 
     /**
+     * {@return the {@link Content} if it is present, else the given alternative}
+     *
      * @param alternative The result if the {@link Content} is not present
-     * @return If {@link Content} is present then the {@link Content}, else the given alternative
      */
     @ApiFeature(since = VERSION_7_6_0, stability = STABLE)
     default Content orElse(Content alternative) {
@@ -60,8 +62,9 @@ public interface WithOptional<Content> {
     }
 
     /**
+     * {@return the {@link Content} if it is present, else the alternative from the given supplier}
+     *
      * @param alternativeSupplier The supplier of the alternative result if the {@link Content} is not present
-     * @return If the {@link Content} is present then the {@link Content}, else the given alternative
      */
     @ApiFeature(since = VERSION_7_6_0, stability = STABLE)
     default Content orElseGet(Supplier<Content> alternativeSupplier) {
@@ -79,9 +82,10 @@ public interface WithOptional<Content> {
     }
 
     /**
+     * {@return the {@link Content}, if it is present}
+     *
      * @param exceptionSupplier The supplier of the exception to be thrown if the {@link Content} is not present
      * @param <X>               The type of {@link Exception} that will be thrown if the {@link Content} is not present
-     * @return The {@link Content} if the {@link Content} is present
      * @throws X If the {@link Content} is not present
      */
     @ApiFeature(since = VERSION_7_6_0, stability = STABLE)
@@ -90,7 +94,7 @@ public interface WithOptional<Content> {
     }
 
     /**
-     * @return true if the {@link Content} is present, false otherwise.
+     * {@return true if the {@link Content} is present, false otherwise}
      */
     @ApiFeature(since = VERSION_8_2_0, stability = STABLE)
     default boolean isPresent() {

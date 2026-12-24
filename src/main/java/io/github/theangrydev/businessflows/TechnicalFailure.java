@@ -24,6 +24,7 @@ import static io.github.theangrydev.businessflows.ApiVersionHistory.*;
  * A {@link TechnicalFailure} is a {@link BusinessFlow} that is biased towards the result being an {@link Exception}.
  */
 @ApiFeature(since = VERSION_1_0_0, stability = STABLE)
+@CheckReturnValue
 public interface TechnicalFailure<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOptional<Exception> {
 
     /**
@@ -137,6 +138,7 @@ public interface TechnicalFailure<Happy, Sad> extends BusinessFlow<Happy, Sad>, 
      * @return This {@link TechnicalFailure} if there is not an {@link Exception} to throw
      */
     @ApiFeature(since = VERSION_7_2_0, stability = STABLE)
+    @CanIgnoreReturnValue
     TechnicalFailure<Happy, Sad> throwIt() throws Exception;
 
     /**
@@ -146,6 +148,7 @@ public interface TechnicalFailure<Happy, Sad> extends BusinessFlow<Happy, Sad>, 
      * @return This {@link TechnicalFailure} if there is not an {@link RuntimeException} to throw
      */
     @ApiFeature(since = VERSION_7_3_0, stability = STABLE)
+    @CanIgnoreReturnValue
     TechnicalFailure<Happy, Sad> throwItAsARuntimeException() throws RuntimeException;
 
     /**

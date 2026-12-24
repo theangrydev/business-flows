@@ -90,6 +90,21 @@ interface BusinessCase<Happy, Sad> {
     void consume(Peek<Happy> happyConsumer, Peek<Sad> sadConsumer, Consumer<Exception> technicalFailureConsumer);
 
     /**
+     * Same as {@link #consume(Peek, Peek, Consumer)} but if the {@link BusinessCase} is a {@link TechnicalFailureCase},
+     * then the underlying exception will be thrown as a {@link RuntimeException} instead of consumed.
+     *
+     * @param happyConsumer What to do if this is a {@link HappyCase}
+     * @param sadConsumer   What to do if this is a {@link SadCase}
+     * @throws IllegalStateException If this is a {@link TechnicalFailureCase} or there is a failure when consuming.
+     */
+    @ApiFeature(since = VERSION_11_0_0, stability = STABLE)
+    default void consume(Peek<Happy> happyConsumer, Peek<Sad> sadConsumer) throws IllegalStateException {
+        consume(happyConsumer, sadConsumer, technicalFailure -> {
+            throw new IllegalStateException(format("Exception caught when consuming. Business case is: '%s'.", this), technicalFailure);
+        });
+    }
+
+    /**
      * Same as {@link #join(Mapping, Mapping, Function)} but if the {@link BusinessCase} is a {@link TechnicalFailureCase},
      * then the underlying exception will be thrown as a {@link RuntimeException} instead of joined.
      *
@@ -101,10 +116,8 @@ interface BusinessCase<Happy, Sad> {
      */
     @ApiFeature(since = VERSION_6_1_0, stability = STABLE)
     default <Result> Result join(Mapping<Happy, Result> happyJoiner, Mapping<Sad, Result> sadJoiner) throws IllegalStateException {
-        try {
-            return joinOrThrow(happyJoiner, sadJoiner);
-        } catch (Exception technicalFailure) {
+        return join(happyJoiner, sadJoiner, technicalFailure -> {
             throw new IllegalStateException(format("Exception caught when joining. Business case is: '%s'.", this), technicalFailure);
-        }
+        });
     }
 }

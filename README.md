@@ -5,23 +5,65 @@
 
 # Business Flows
 
-A combination of the Try monad and the Either monad, to help tame complex business flows
+A small Java library for code that can go right, go wrong for a reason you expect, or break. You write the steps in order, and say once what happens at each ending. It combines the Try monad and the Either monad, and it brings in no other libraries.
 
-[Example Usage 1](https://github.com/tjheslin1/DogFoster/blob/master/src/main/java/io/github/tjheslin1/DogShelter.java) (thanks [@tjheslin1](https://github.com/tjheslin1))
+[What it looks like](#what-does-it-look-like) | [When to use it](#when-should-i-use-it) | [How to get it](#how-to-get-it) | [Examples](#examples) | [Which method?](#which-method-do-i-want) | [Releases](#releases)
 
-[Example Usage 2](https://github.com/hanfak/railway-prog-examples) (thanks [@hanfak](https://github.com/hanfak))
+## What does it look like?
+Take a page that pays for an order. It can end in three ways:
 
-## Frequently asked questions
-### What is it?
-A small Java 8 library that can help you to model a 3-part (happy/sad/exception) business flow. No more try-catch blocks if you don't want to use them!
+* **Happy**: the order is paid
+* **Sad**: there is no such order, or the card is declined. That is normal, and the customer needs to know why
+* **Technical failure**: the database is offline, and nobody planned for it
 
-### When should I use it?
-If you have a flow that fits into the "two track" model, as spoken about by Scott W in his [Railyway Oriented Programming](https://fsharpforfunandprofit.com/rop) model, which this library owes a lot to. This library has 3 tracks instead of 2; the third is supposed to be reserved for "stuff that is never supposed to happen" in the form of uncaught exceptions.
+```mermaid
+flowchart LR
+    find[findOrder] --> pay[pay] --> happy([Paid: receipt 123])
+    find -. sad .-> sad([Sorry: there is no order 123])
+    pay -. sad .-> declined([Sorry: card declined])
+    find -. failure .-> failure([Something went wrong])
+    pay -. failure .-> failure
+```
+
+In plain Java, an order that cannot be found is a null, a declined card is an exception, and a real failure is also an exception:
+<!-- test: io/github/theangrydev/businessflows/ReadmeExampleTest.java -->
+```java
+public String orderPage(String orderId) {
+    try {
+        Order order = findOrder(orderId);
+        if (order == null) {
+            return "Sorry: there is no order " + orderId;
+        }
+        return "Paid: " + pay(order);
+    } catch (CardDeclinedException e) {
+        return "Sorry: " + e.getMessage();
+    } catch (Exception e) {
+        return "Something went wrong";
+    }
+}
+```
+With business-flows, `findOrder` and `pay` each return a `HappyPath` that is either happy or sad with a reason. `pay` only runs if the order was found, and the three endings are in one place:
+<!-- test: io/github/theangrydev/businessflows/ReadmeExampleTest.java -->
+```java
+public String orderPage(String orderId) {
+    return HappyPath.happyPathAttempt(() -> findOrder(orderId))
+            .then(order -> pay(order))
+            .join(
+                    receipt -> "Paid: " + receipt,
+                    reason -> "Sorry: " + reason,
+                    technicalFailure -> "Something went wrong");
+}
+```
+
+## When should I use it?
+When a step can fail for reasons that your users or callers should hear about: a form that isn't valid, an item that is out of stock, a customer they may not see.
+
+This is the "two track" model that Scott Wlaschin describes in [Railway Oriented Programming](https://fsharpforfunandprofit.com/rop), which this library owes a lot to. This library has 3 tracks instead of 2; the third is supposed to be reserved for "stuff that is never supposed to happen" in the form of uncaught exceptions.
 
 ### When should I not use it?
 There is no point in using this if your flows are "all or nothing". If there are no expected sad paths and all failures are exceptional circumstances, then this is not a good fit. The Try monad is a better fit. You could use e.g. [better-java-monads](https://github.com/jasongoodwin/better-java-monads/blob/master/src/main/java/com/jasongoodwin/monads/Try.java) instead.
 
-### How to get it?
+## How to get it?
 ```xml
 <dependency>
     <groupId>io.github.theangrydev</groupId>
@@ -29,9 +71,155 @@ There is no point in using this if your flows are "all or nothing". If there are
     <version>10.3.0</version>
 </dependency>
 ```
+Version 10.3.0 works with Java 8 or later. Version 11.0.0, which is not released yet, will need Java 17 or later.
+
+## Examples
+Every piece of Java on this page is taken from a test that runs in every build. The examples below are in [src/test/java/api/examples](src/test/java/api/examples), with everything they need around them.
+
+### Check a sign-up form and report every problem at once
+All the validators in a round run, so the user sees the whole list. The second round, which might need a database, only runs if the first one passes.
+<!-- test: api/examples/SignUpExampleTest.java -->
+```java
+String submit(SignUp form) {
+    return ValidationPath.validateAll(form, this::hasAName, this::hasAnEmail, this::isAnAdult)
+            .validateAll(validators(this::emailIsFree))
+            .join(
+                    valid -> "Welcome, " + valid.name(),
+                    problems -> "Please fix: " + String.join(", ", problems),
+                    technicalFailure -> "Something went wrong, please try again");
+}
+
+private PotentialFailure<String> hasAName(SignUp form) {
+    return form.name().isBlank() ? failure("name is empty") : success();
+}
+```
+An empty form gives "Please fix: name is empty, email is not valid, you must be 18 or over".
+
+### Take a payment, step by step
+Here the first refusal stops the flow. The sad side is an enum, so that callers can tell the refusals apart. The email is only sent after a successful charge.
+<!-- test: api/examples/CheckoutExampleTest.java -->
+```java
+HappyPath<Receipt, Refusal> buy(Basket basket) {
+    return HappyPath.<Basket, Refusal>happyPath(basket)
+            .attempt(this::isNotEmpty)
+            .attempt(this::isInStock)
+            .then(this::charge)
+            .peek(receipt -> emails.add("You bought " + receipt.item()));
+}
+
+private PotentialFailure<Refusal> isNotEmpty(Basket basket) {
+    return basket.quantity() > 0 ? success() : failure(Refusal.BASKET_IS_EMPTY);
+}
+```
+
+### Turn each ending into an HTTP response
+The sad side can be the response itself. A lost database connection becomes a 500 without a try and catch.
+<!-- test: api/examples/CustomerEndpointExampleTest.java -->
+```java
+Response get(String id, String user) {
+    return HappyPath.<Optional<Customer>, Response>happyAttempt(() -> customers.find(id))
+            .then(found -> found.map(HappyPath::<Customer, Response>happyPath)
+                    .orElse(HappyPath.sadPath(new Response(404, "No such customer"))))
+            .then(customer -> allowed(customer, user))
+            .join(
+                    customer -> new Response(200, customer.name()),
+                    refusal -> refusal,
+                    technicalFailure -> new Response(500, "Please try again later"));
+}
+
+private HappyPath<Customer, Response> allowed(Customer customer, String user) {
+    return customer.owner().equals(user)
+            ? HappyPath.happyPath(customer)
+            : HappyPath.sadPath(new Response(403, "Not your customer"));
+}
+```
+
+### Fall back when a service is down
+`ifTechnicalFailure` looks at the same flow from the failure's side. If the service answers, the last two steps do nothing.
+<!-- test: api/examples/ExchangeRateExampleTest.java -->
+```java
+HappyPath<Double, String> rate(String currency) {
+    return HappyPath.<Double, String>happyAttempt(() -> service.latest(currency))
+            .ifTechnicalFailure()
+            .peek(failure -> log.add("Using yesterday's rate: " + failure.getMessage()))
+            .recover(failure -> yesterday.get(currency));
+}
+```
+
+### Recover from some sad endings, but not all
+An expired session is renewed. A banned user stays banned.
+<!-- test: api/examples/SessionExampleTest.java -->
+```java
+HappyPath<Session, Problem> resume(String token) {
+    return open(token)
+            .ifSad()
+            .then(problem -> problem == Problem.EXPIRED ? renew(token) : HappyPath.sadPath(problem))
+            .ifHappy();
+}
+```
+
+### Import a file without stopping at a bad line
+`consume` ends a flow when there is nothing to return. Each line goes to one of three lists.
+<!-- test: api/examples/ImportExampleTest.java -->
+```java
+void run(List<String> lines) {
+    for (String line : lines) {
+        parse(line).consume(
+                imported::add,
+                rejected::add,
+                failure -> failed.add(line + ": " + failure.getMessage()));
+    }
+}
+
+private HappyPath<Product, String> parse(String line) {
+    String[] columns = line.split(",", -1);
+    if (columns.length != 2) {
+        return HappyPath.sadPath(line + ": expected a name and a price");
+    }
+    return HappyPath.happyAttempt(() -> new Product(columns[0], Integer.parseInt(columns[1])));
+}
+```
+
+### Test a flow
+`getHappy`, `getSad` and `getTechnicalFailure` throw if the flow ended another way, and the message says how it did end.
+<!-- test: api/examples/CheckoutExampleTest.java -->
+```java
+HappyPath<Receipt, Refusal> purchase = checkout.buy(new Basket("teapot", 2, "declined"));
+
+assertThat(purchase.getSad()).isEqualTo(Refusal.CARD_DECLINED);
+```
+
+### In other projects
+* [DogShelter](https://github.com/tjheslin1/DogFoster/blob/master/src/main/java/io/github/tjheslin1/DogShelter.java) (thanks [@tjheslin1](https://github.com/tjheslin1))
+* [railway-prog-examples](https://github.com/hanfak/railway-prog-examples) (thanks [@hanfak](https://github.com/hanfak))
+
+## Which method do I want?
+| I want to | Use |
+|---|---|
+| Start with a value I already have | `HappyPath.happyPath(value)` |
+| Start with code that might throw | `HappyPath.happyAttempt(() -> ...)` |
+| Start with code that returns a flow and might throw | `HappyPath.happyPathAttempt(() -> ...)` |
+| Change the value | `map` |
+| Run a step that returns a flow of its own | `then` |
+| Check something and keep the value | `attempt`, or `attemptAll` for a list |
+| Collect every problem, not just the first | `ValidationPath.validateAll` |
+| Do something on the side, such as logging | `peek` |
+| Work on the sad side or the failure instead | `ifSad()`, `ifTechnicalFailure()` |
+| Get back to happy | `recover`, after one of those two |
+| End with a result | `join` |
+| End without a result | `consume` |
+
+If a step throws, the flow becomes a technical failure at that step, and the steps after it are skipped. From 11.0.0 the same goes for a step that returns null.
 
 ## Releases
 The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), to help you identify non backwards-compatible changes when you are upgrading.
+
+### 11.0.0 (not released yet)
+* Java 17 is now the oldest version supported. Version 10.3.0 still works with Java 8
+* A step that returns null is now a technical failure at that step, with a message that says which step it was, e.g. `The mapping given to 'map' returned null`. Before, `map(x -> null)` looked happy until `isHappy` or `toOptional` threw a `NullPointerException`. This is a breaking change if you relied on joining a null
+* When a step throws an `InterruptedException`, the thread is now left interrupted, so that the code further up can still find out that it was asked to stop. The result is a technical failure, as before
+* Added a `consume` method without a technical failure consumer, which throws an `IllegalStateException` instead, like the `join` method without a technical failure joiner (closes [#21](https://github.com/theangrydev/business-flows/issues/21))
+* If you compile with [Error Prone](https://errorprone.info), it now reports an error when a flow is left without an ending, e.g. when `peek` is the last call, because a failure would go unnoticed. End the flow with `join`, `consume` or `throwIt` (closes [#9](https://github.com/theangrydev/business-flows/issues/9))
 
 ### 10.3.0
 * Added `BusinessFlow.isTechnicalFailure` method to complement the existing `isHappy` and `isSad` methods

@@ -22,25 +22,26 @@ import org.junit.Test;
 import org.junit.runner.Result;
 
 import static io.github.theangrydev.businessflows.HappyPath.happyPath;
-import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 public class TwoFlowsTest implements WithAssertions {
 
-    private final NumberRepository numberRepository = mock(NumberRepository.class);
-    private final ServiceRepository serviceRepository = mock(ServiceRepository.class);
-    private final CommandExecutor commandExecutor = mock(CommandExecutor.class);
-    private final ResultNotifier resultNotifier = mock(ResultNotifier.class);
+    private final NumberRepository numberRepository = numberId -> happyPath(new Number());
+    private final CommandExecutor commandExecutor = commandParameters -> happyPath(new CommandResult());
+    private final ResultNotifier resultNotifier = (commandResult, commandParameters) -> happyPath(new NotificationResult());
+    private final ServiceRepository serviceRepository = new ServiceRepository() {
+        @Override
+        public HappyPath<Service, ServiceError> lookupService(ServiceId serviceId) {
+            return happyPath(new Service(serviceId));
+        }
+
+        @Override
+        public HappyPath<Service, ServiceError> updateService(CommandResult commandResult, ServiceId serviceId) {
+            return happyPath(new Service(serviceId));
+        }
+    };
 
     @Test
     public void twoFlowsUsedToExecuteAThird() {
-        when(numberRepository.lookupNumber(any())).thenReturn(happyPath(new Number()));
-        when(serviceRepository.lookupService(any())).thenReturn(happyPath(new Service(new ServiceId())));
-        when(commandExecutor.execute(any())).thenReturn(happyPath(new CommandResult()));
-        when(resultNotifier.notify(any(), any())).thenReturn(happyPath(new NotificationResult()));
-        when(serviceRepository.updateService(any(), any())).thenReturn(happyPath(new Service(new ServiceId())));
-
         assertThat(numberAndService().ifHappy().get()).isNotNull();
     }
 
@@ -182,14 +183,8 @@ public class TwoFlowsTest implements WithAssertions {
         }
     }
 
-    class CommandParameters {
-        private final Number number;
-        private final Service service;
+    record CommandParameters(Number number, Service service) {
 
-        CommandParameters(Number number, Service service) {
-            this.number = number;
-            this.service = service;
-        }
     }
 
     interface ServiceRepository {

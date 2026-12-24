@@ -32,6 +32,7 @@ import static io.github.theangrydev.businessflows.Mapping.identity;
  * @param <SadAggregate> The type that the list of {@link Sad} validation errors will be aggregated into
  */
 @ApiFeature(since = VERSION_1_0_0, stability = STABLE)
+@CheckReturnValue
 public interface ValidationPath<Happy, Sad, SadAggregate> extends HappyPath<Happy, SadAggregate> {
 
     /**
@@ -105,7 +106,7 @@ public interface ValidationPath<Happy, Sad, SadAggregate> extends HappyPath<Happ
      */
     @ApiFeature(since = VERSION_7_0_0, stability = STABLE)
     static <Happy, Sad, SadAggregate> ValidationPath<Happy, Sad, SadAggregate> validateAllInto(Happy happy, Mapping<List<Sad>, SadAggregate> sadAggregateMapping, List<? extends Validator<Happy, Sad>> validators) {
-        ValidationPath<Happy, Sad, SadAggregate> happyPath = ValidationPath.validationPathInto(happy, sadAggregateMapping);
+        ValidationPath<Happy, Sad, SadAggregate> happyPath = validationPathInto(happy, sadAggregateMapping);
         return happyPath.validateAll(validators);
     }
 

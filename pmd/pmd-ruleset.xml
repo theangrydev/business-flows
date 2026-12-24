@@ -19,58 +19,43 @@
 
 -->
 <ruleset
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Android Application Rules"
-        xmlns="http://pmd.sf.net/ruleset/1.0.0"
-        xsi:noNamespaceSchemaLocation="http://pmd.sf.net/ruleset_xml_schema.xsd"
-        xsi:schemaLocation="http://pmd.sf.net/ruleset/1.0.0 http://pmd.sf.net/ruleset_xml_schema.xsd">
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Business Flows"
+        xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+        xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.github.io/schema/ruleset_2_0_0.xsd">
 
     <description>PMD rules to check for</description>
 
-    <rule ref="rulesets/java/basic.xml"/>
-    <rule ref="rulesets/java/braces.xml"/>
-    <rule ref="rulesets/java/clone.xml"/>
-    <rule ref="rulesets/java/codesize.xml">
-        <exclude name="TooManyMethods"/><!-- This is part of the API design choices -->
+    <rule ref="category/java/bestpractices.xml">
+        <exclude name="OnDemandImport"/><!-- Importing everything from a small package or enum is easier to read -->
     </rule>
-    <rule ref="rulesets/java/controversial.xml">
+    <rule ref="category/java/codestyle.xml">
+        <exclude name="LocalVariableDeclarationShouldBeAtStartOfBlock"/><!-- A variable is easier to follow next to where it is used -->
         <exclude name="AtLeastOneConstructor"/><!-- This is pointless if an object has no state (e.g. ValueType) -->
         <exclude name="OnlyOneReturn"/><!-- Multiple returns can aid readability and reduce arrow code -->
-        <exclude name="DataflowAnomalyAnalysis"/><!-- Too many false positives -->
-        <exclude name="DefaultPackage"/><!-- This is part of the API design choices -->
+        <exclude name="CommentDefaultAccessModifier"/><!-- Package private is part of the API design choices -->
         <exclude name="CallSuperInConstructor"/><!-- Not necessary for zero argument super -->
-    </rule>
-    <rule ref="rulesets/java/coupling.xml">
-        <exclude name="LoosePackageCoupling"/><!-- This rule would be good but you can only configure class excludes not package excludes -->
-        <exclude name="LawOfDemeter"/><!-- The Law of Demeter is a good thing to keep in mind, but this rule triggers too many false positives with e.g. fluent interfaces -->
-    </rule>
-    <rule ref="rulesets/java/design.xml">
-        <exclude name="ClassWithOnlyPrivateConstructorsShouldBeFinal"/><!-- Making a class final just makes it harder to test/extend -->
-    </rule>
-    <rule ref="rulesets/java/empty.xml"/>
-    <rule ref="rulesets/java/finalizers.xml"/>
-    <rule ref="rulesets/java/imports.xml"/>
-    <rule ref="rulesets/java/junit.xml"/>
-    <rule ref="rulesets/java/logging-java.xml"/>
-    <rule ref="rulesets/java/naming.xml">
         <exclude name="LongVariable"/><!-- There is nothing wrong with long descriptive variable names! -->
         <exclude name="GenericsNaming"/><!-- Single letter generic names are not descriptive enough, especially if there are several of them -->
-        <exclude name="AbstractNaming"/><!-- Abstract classes should be called something descriptive, not just AbstractXXX -->
+        <exclude name="TypeParameterNamingConventions"/><!-- As above -->
         <exclude name="ShortClassName"/><!-- It is useful to name e.g. When as a short name -->
-    </rule>
-    <rule ref="rulesets/java/optimizations.xml">
         <exclude name="MethodArgumentCouldBeFinal"/><!-- Final method arguments are not a way to improve performance since the final keyword does not end up in the class file -->
         <exclude name="LocalVariableCouldBeFinal"/><!-- Final variables are not a way to improve performance since the final keyword does not end up in the class file -->
     </rule>
-    <rule ref="rulesets/java/strictexception.xml">
-        <exclude name="AvoidCatchingGenericException"/><!-- This is part of the API design choices -->
+    <rule ref="category/java/design.xml">
+        <exclude name="TooManyMethods"/><!-- This is part of the API design choices -->
+        <exclude name="LoosePackageCoupling"/><!-- This rule would be good but you can only configure class excludes not package excludes -->
+        <exclude name="LawOfDemeter"/><!-- The Law of Demeter is a good thing to keep in mind, but this rule triggers too many false positives with e.g. fluent interfaces -->
+        <exclude name="ClassWithOnlyPrivateConstructorsShouldBeFinal"/><!-- Making a class final just makes it harder to test/extend -->
+        <exclude name="AvoidUncheckedExceptionsInSignatures"/><!-- This is part of the API design choices -->
         <exclude name="SignatureDeclareThrowsException"/><!-- This is part of the API design choices -->
         <exclude name="AvoidThrowingRawExceptionTypes"/><!-- This is part of the API design choices -->
     </rule>
-    <rule ref="rulesets/java/strings.xml"/>
-    <rule ref="rulesets/java/sunsecure.xml"/>
-    <rule ref="rulesets/java/typeresolution.xml">
-        <exclude name="SignatureDeclareThrowsException"/><!-- This is part of the API design choices -->
+    <rule ref="category/java/errorprone.xml">
+        <exclude name="AvoidCatchingGenericException"/><!-- This is part of the API design choices -->
     </rule>
-    <rule ref="rulesets/java/unnecessary.xml"/>
-    <rule ref="rulesets/java/unusedcode.xml"/>
+    <rule ref="category/java/multithreading.xml">
+        <exclude name="DoNotUseThreads"/><!-- It is for J2EE, and an interrupted thread has to be interrupted again after the exception is caught -->
+    </rule>
+    <rule ref="category/java/performance.xml"/>
+    <rule ref="category/java/security.xml"/>
 </ruleset>

@@ -54,4 +54,29 @@ public class TechnicalFailureCaseTest {
     public void joinsHappyWithoutTechnicalFailureArgument() throws Exception {
         assertThatThrownBy(() -> technicalFailureCase.joinOrThrow(null, null)).isEqualTo(technicalFailure);
     }
+
+    @Test
+    public void joiningWithoutTechnicalFailureArgumentThrowsAnIllegalStateException() {
+        assertThatThrownBy(() -> technicalFailureCase.join(null, null))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageStartingWith("Exception caught when joining. Business case is: 'Technical Failure: java.lang.Exception: technical failure")
+                .hasCause(technicalFailure);
+    }
+
+    @Test
+    public void onlyAnInterruptedExceptionInterruptsTheThread() {
+        assertThat(TechnicalFailureCase.caught(technicalFailure)).isSameAs(technicalFailure);
+        assertThat(Thread.interrupted()).isFalse();
+    }
+
+    @Test
+    public void lookingAtAnInterruptedExceptionThatWasCaughtBeforeDoesNotInterruptTheThread() {
+        TechnicalFailureCase<?, Sad> caughtBefore = new TechnicalFailureCase<>(new InterruptedException());
+
+        caughtBefore.join(null, null, Object::toString);
+        assertThat(Thread.interrupted()).isFalse();
+
+        assertThatThrownBy(() -> caughtBefore.join(null, null)).isInstanceOf(IllegalStateException.class);
+        assertThat(Thread.interrupted()).isFalse();
+    }
 }

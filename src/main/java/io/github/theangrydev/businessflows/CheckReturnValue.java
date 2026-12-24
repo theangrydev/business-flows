@@ -15,26 +15,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package api.wiki;
+package io.github.theangrydev.businessflows;
 
-import io.github.theangrydev.businessflows.ApiFeature;
+import java.lang.annotation.Documented;
+import java.lang.annotation.Retention;
+import java.lang.annotation.Target;
 
-import java.lang.reflect.Method;
+import static java.lang.annotation.ElementType.TYPE;
+import static java.lang.annotation.RetentionPolicy.CLASS;
 
-public class ApiDocumentation {
-    public final Class<?> apiTest;
-    public final Method apiMethod;
-
-    private ApiDocumentation(Class<?> apiTest, Method apiMethod) {
-        this.apiTest = apiTest;
-        this.apiMethod = apiMethod;
-    }
-
-    public static ApiDocumentation apiDocumentation(Class<?> apiTest, Method apiMethod) {
-        return new ApiDocumentation(apiTest, apiMethod);
-    }
-
-    public String addedInVersion() {
-        return apiMethod.getDeclaredAnnotation(ApiFeature.class).since().toString();
-    }
+/**
+ * Marks a type whose methods return something that should not be ignored, because a failure would go unnoticed.
+ * Error Prone looks for an annotation with this name in any package, and reports callers that ignore the result.
+ */
+@Documented
+@Target(TYPE)
+@Retention(CLASS)
+@interface CheckReturnValue {
 }

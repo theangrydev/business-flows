@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # The Error Prone and FindBugs versions in pom.xml only run on Java 8
-          java-version: '8'
+          # Error Prone needs Java 21. The library is compiled for Java 17
+          java-version: '21'
           cache: maven
       - run: mvn -B verify

@@ -23,6 +23,7 @@ import org.assertj.core.api.WithAssertions;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -55,7 +56,7 @@ public class PublicApiTest implements WithAssertions {
             appendField(report, "Generic Interfaces", Arrays.toString(publicClass.getGenericInterfaces()));
             appendField(report, "Public Fields", fieldsToString(publicFields(publicClass.getDeclaredFields())));
             appendField(report, "Public Methods", methodsToString(publicMethods(publicClass.getDeclaredMethods())));
-            appendField(report, "Annotations", Arrays.toString(publicClass.getDeclaredAnnotations()));
+            appendField(report, "Annotations", annotationsToString(publicClass.getDeclaredAnnotations()));
             report.append('\n');
         }
 
@@ -71,7 +72,30 @@ public class PublicApiTest implements WithAssertions {
     }
 
     private String methodToString(Method method) {
-        return Arrays.toString(method.getDeclaredAnnotations()) + "\n" + method.toGenericString();
+        return annotationsToString(method.getDeclaredAnnotations()) + "\n" + method.toGenericString();
+    }
+
+    /**
+     * The text that {@link Annotation#toString()} gives is different in different versions of Java.
+     */
+    private String annotationsToString(Annotation... annotations) {
+        return stream(annotations).map(this::annotationToString).collect(joining(", ", "[", "]"));
+    }
+
+    private String annotationToString(Annotation annotation) {
+        return stream(annotation.annotationType().getDeclaredMethods())
+                .sorted(comparing(Method::getName))
+                .map(element -> element.getName() + "=" + elementToString(annotation, element))
+                .collect(joining(", ", "@" + annotation.annotationType().getName() + "(", ")"));
+    }
+
+    private String elementToString(Annotation annotation, Method element) {
+        try {
+            Object value = element.invoke(annotation);
+            return value instanceof Object[] values ? Arrays.toString(values) : String.valueOf(value);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not read " + element, e);
+        }
     }
 
     private void appendField(StringBuilder report, String fieldName, String fieldValue) {
@@ -137,7 +161,7 @@ public class PublicApiTest implements WithAssertions {
 
     private static List<Field> publicFields(Field[] allFields) {
         return publicElements(stream(allFields), Field::getModifiers)
-                .stream().filter(field -> !field.getName().endsWith("$jacocoData")) // JaCoCo instrumentation adds public fields
+                .stream().filter(field -> !field.isSynthetic()) // JaCoCo and PIT add public fields to measure coverage
                 .collect(toList());
     }
 
@@ -193,7 +217,7 @@ public class PublicApiTest implements WithAssertions {
             "public static io.github.theangrydev.businessflows.ApiFeatureStability[] io.github.theangrydev.businessflows.ApiFeatureStability.values()\n" +
             "\n" +
             "Annotations:\n" +
-            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, stability=EXPERIMENTAL, since=10.2.0)]\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=10.2.0, stability=EXPERIMENTAL)]\n" +
             "\n" +
             "\n" +
             "Class:\n" +
@@ -209,6 +233,8 @@ public class PublicApiTest implements WithAssertions {
             "public static final io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_10_2_0\n" +
             "\n" +
             "public static final io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_10_3_0\n" +
+            "\n" +
+            "public static final io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_11_0_0\n" +
             "\n" +
             "public static final io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_1_0_0\n" +
             "\n" +
@@ -249,7 +275,7 @@ public class PublicApiTest implements WithAssertions {
             "public static final io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_8_3_0\n" +
             "\n" +
             "Public Methods:\n" +
-            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, stability=EXPERIMENTAL, since=10.2.0)]\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=10.2.0, stability=EXPERIMENTAL)]\n" +
             "public java.lang.String io.github.theangrydev.businessflows.ApiVersionHistory.toString()\n" +
             "\n" +
             "[]\n" +
@@ -259,7 +285,7 @@ public class PublicApiTest implements WithAssertions {
             "public static io.github.theangrydev.businessflows.ApiVersionHistory[] io.github.theangrydev.businessflows.ApiVersionHistory.values()\n" +
             "\n" +
             "Annotations:\n" +
-            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, stability=EXPERIMENTAL, since=10.2.0)]\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=10.2.0, stability=EXPERIMENTAL)]\n" +
             "\n" +
             "\n" +
             "Class:\n" +
@@ -318,17 +344,17 @@ public class PublicApiTest implements WithAssertions {
             "\n" +
             "\n" +
             "Public Methods:\n" +
-            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, stability=EXPERIMENTAL, since=10.2.0)]\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=10.2.0, stability=EXPERIMENTAL)]\n" +
             "public abstract io.github.theangrydev.businessflows.ApiFeatureStability io.github.theangrydev.businessflows.ApiFeature.stability()\n" +
             "\n" +
-            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, stability=EXPERIMENTAL, since=10.2.0)]\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=10.2.0, stability=EXPERIMENTAL)]\n" +
             "public abstract io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiFeature.since()\n" +
             "\n" +
-            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, stability=EXPERIMENTAL, since=10.2.0)]\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=10.2.0, stability=EXPERIMENTAL)]\n" +
             "public abstract java.lang.String io.github.theangrydev.businessflows.ApiFeature.comments()\n" +
             "\n" +
             "Annotations:\n" +
-            "[@java.lang.annotation.Documented(), @java.lang.annotation.Target(value=[TYPE, METHOD, FIELD, CONSTRUCTOR]), @java.lang.annotation.Retention(value=RUNTIME), @io.github.theangrydev.businessflows.ApiFeature(comments=, stability=EXPERIMENTAL, since=10.2.0)]\n" +
+            "[@java.lang.annotation.Documented(), @java.lang.annotation.Target(value=[TYPE, METHOD, FIELD, CONSTRUCTOR]), @java.lang.annotation.Retention(value=RUNTIME), @io.github.theangrydev.businessflows.ApiFeature(comments=, since=10.2.0, stability=EXPERIMENTAL)]\n" +
             "\n" +
             "\n" +
             "Class:\n" +
@@ -468,7 +494,7 @@ public class PublicApiTest implements WithAssertions {
             "public abstract New io.github.theangrydev.businessflows.Mapping.map(Old) throws java.lang.Exception\n" +
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=6.0.0, stability=STABLE)]\n" +
-            "public static <Old,New> io.github.theangrydev.businessflows.Mapping<Old, New> io.github.theangrydev.businessflows.Mapping.identity()\n" +
+            "public static <Old extends New,New> io.github.theangrydev.businessflows.Mapping<Old, New> io.github.theangrydev.businessflows.Mapping.identity()\n" +
             "\n" +
             "Annotations:\n" +
             "[@java.lang.FunctionalInterface(), @io.github.theangrydev.businessflows.ApiFeature(comments=, since=1.0.0, stability=STABLE)]\n" +
@@ -686,7 +712,7 @@ public class PublicApiTest implements WithAssertions {
             "\n" +
             "\n" +
             "Annotations:\n" +
-            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=7.0.0, stability=STABLE)]\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=7.0.0, stability=STABLE), @java.lang.FunctionalInterface()]\n" +
             "\n" +
             "\n" +
             "Class:\n" +
@@ -718,7 +744,7 @@ public class PublicApiTest implements WithAssertions {
             "public default Content io.github.theangrydev.businessflows.WithOptional.orElseGet(java.util.function.Supplier<Content>)\n" +
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=7.6.0, stability=STABLE)]\n" +
-            "public default <X> Content io.github.theangrydev.businessflows.WithOptional.orElseThrow(java.util.function.Supplier<? extends X>) throws X\n" +
+            "public default <X extends java.lang.Exception> Content io.github.theangrydev.businessflows.WithOptional.orElseThrow(java.util.function.Supplier<? extends X>) throws X\n" +
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=7.6.0, stability=STABLE)]\n" +
             "public default void io.github.theangrydev.businessflows.WithOptional.ifPresent(java.util.function.Consumer<Content>)\n" +

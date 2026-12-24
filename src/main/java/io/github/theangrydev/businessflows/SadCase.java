@@ -20,6 +20,8 @@ package io.github.theangrydev.businessflows;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import static io.github.theangrydev.businessflows.TechnicalFailureCase.caught;
+
 /**
  * A {@link SadCase} is a {@link BusinessCase} that is actually in a sad state.
  */
@@ -41,7 +43,7 @@ class SadCase<Happy, Sad> implements BusinessCase<Happy, Sad> {
         try {
             return sadJoiner.map(sad);
         } catch (Exception technicalFailure) {
-            return technicalFailureJoiner.apply(technicalFailure);
+            return technicalFailureJoiner.apply(caught(technicalFailure));
         }
     }
 
@@ -60,7 +62,7 @@ class SadCase<Happy, Sad> implements BusinessCase<Happy, Sad> {
         try {
             sadConsumer.peek(sad);
         } catch (Exception technicalFailure) {
-            technicalFailureConsumer.accept(technicalFailure);
+            technicalFailureConsumer.accept(caught(technicalFailure));
         }
     }
 

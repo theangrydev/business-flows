@@ -20,6 +20,9 @@ package io.github.theangrydev.businessflows;
 import java.util.List;
 import java.util.Optional;
 
+import static io.github.theangrydev.businessflows.TechnicalFailureCase.caught;
+import static java.util.Objects.requireNonNull;
+
 /**
  * A {@link HappyCaseHappyPath} is a {@link HappyPath} that is actually a {@link HappyCase}.
  */
@@ -47,18 +50,18 @@ class HappyCaseHappyPath<Happy, Sad> extends HappyCase<Happy, Sad> implements Ha
     @Override
     public <NewHappy> HappyPath<NewHappy, Sad> then(Mapping<Happy, ? extends BusinessFlow<NewHappy, Sad>> action) {
         try {
-            return action.map(happy).ifHappy();
+            return requireNonNull(action.map(happy), "The action given to 'then' returned null").ifHappy();
         } catch (Exception e) {
-            return HappyPath.technicalFailure(e);
+            return HappyPath.technicalFailure(caught(e));
         }
     }
 
     @Override
     public <NewHappy> HappyPath<NewHappy, Sad> map(Mapping<Happy, NewHappy> mapping) {
         try {
-            return HappyPath.happyPath(mapping.map(happy));
+            return HappyPath.happyPath(requireNonNull(mapping.map(happy), "The mapping given to 'map' returned null"));
         } catch (Exception e) {
-            return HappyPath.technicalFailure(e);
+            return HappyPath.technicalFailure(caught(e));
         }
     }
 
@@ -68,16 +71,16 @@ class HappyCaseHappyPath<Happy, Sad> extends HappyCase<Happy, Sad> implements Ha
             peek.peek(happy);
             return this;
         } catch (Exception e) {
-            return HappyPath.technicalFailure(e);
+            return HappyPath.technicalFailure(caught(e));
         }
     }
 
     @Override
     public HappyPath<Happy, Sad> attempt(ActionThatMightFail<Happy, Sad> actionThatMightFail) {
         try {
-            return actionThatMightFail.attempt(happy).toHappyPath(happy);
+            return requireNonNull(actionThatMightFail.attempt(happy), "The action given to 'attempt' returned null").toHappyPath(happy);
         } catch (Exception e) {
-            return HappyPath.technicalFailure(e);
+            return HappyPath.technicalFailure(caught(e));
         }
     }
 

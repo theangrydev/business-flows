@@ -27,6 +27,7 @@ import static io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_7_0_
  * @param <Sad>   The type of validation failure
  */
 @ApiFeature(since = VERSION_7_0_0, stability = STABLE)
+@FunctionalInterface
 public interface Validator<Happy, Sad> extends ActionThatMightFail<Happy, Sad> {
 
 }
