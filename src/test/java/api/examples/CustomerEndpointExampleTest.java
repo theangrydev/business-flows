@@ -23,6 +23,7 @@ import org.junit.Test;
 import java.sql.SQLException;
 import java.util.Optional;
 
+import static io.github.theangrydev.businessflows.HappyPath.fromOptional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -47,20 +48,12 @@ public class CustomerEndpointExampleTest {
         }
 
         Response get(String id, String user) {
-            return HappyPath.<Optional<Customer>, Response>happyAttempt(() -> customers.find(id))
-                    .then(found -> found.map(HappyPath::<Customer, Response>happyPath)
-                            .orElse(HappyPath.sadPath(new Response(404, "No such customer"))))
-                    .then(customer -> allowed(customer, user))
+            return HappyPath.happyPathAttempt(() -> fromOptional(customers.find(id), () -> new Response(404, "No such customer")))
+                    .ensure(customer -> customer.owner().equals(user), customer -> new Response(403, "Not your customer"))
                     .join(
                             customer -> new Response(200, customer.name()),
                             refusal -> refusal,
                             technicalFailure -> new Response(500, "Please try again later"));
-        }
-
-        private HappyPath<Customer, Response> allowed(Customer customer, String user) {
-            return customer.owner().equals(user)
-                    ? HappyPath.happyPath(customer)
-                    : HappyPath.sadPath(new Response(403, "Not your customer"));
         }
     }
 

@@ -17,12 +17,13 @@
  */
 package api.examples;
 
+import io.github.theangrydev.businessflows.Endings;
 import io.github.theangrydev.businessflows.HappyPath;
 import org.junit.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.theangrydev.businessflows.FlowCollectors.toEndings;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -34,17 +35,10 @@ public class ImportExampleTest {
 
     static class ProductImport {
 
-        final List<Product> imported = new ArrayList<>();
-        final List<String> rejected = new ArrayList<>();
-        final List<String> failed = new ArrayList<>();
-
-        void run(List<String> lines) {
-            for (String line : lines) {
-                parse(line).consume(
-                        imported::add,
-                        rejected::add,
-                        failure -> failed.add(line + ": " + failure.getMessage()));
-            }
+        Endings<Product, String> run(List<String> lines) {
+            return lines.stream()
+                    .map(this::parse)
+                    .collect(toEndings());
         }
 
         private HappyPath<Product, String> parse(String line) {
@@ -52,18 +46,18 @@ public class ImportExampleTest {
             if (columns.length != 2) {
                 return HappyPath.sadPath(line + ": expected a name and a price");
             }
-            return HappyPath.happyAttempt(() -> new Product(columns[0], Integer.parseInt(columns[1])));
+            return HappyPath.happyAttempt(
+                    () -> new Product(columns[0], Integer.parseInt(columns[1])),
+                    failure -> line + ": the price is not a number");
         }
     }
 
     @Test
     public void oneBadLineDoesNotStopTheRest() {
-        ProductImport productImport = new ProductImport();
+        Endings<Product, String> endings = new ProductImport().run(List.of("teapot,20", "mug", "spoon,cheap", "kettle,35"));
 
-        productImport.run(List.of("teapot,20", "mug", "spoon,cheap", "kettle,35"));
-
-        assertThat(productImport.imported).isEqualTo(List.of(new Product("teapot", 20), new Product("kettle", 35)));
-        assertThat(productImport.rejected).isEqualTo(List.of("mug: expected a name and a price"));
-        assertThat(productImport.failed).isEqualTo(List.of("spoon,cheap: For input string: \"cheap\""));
+        assertThat(endings.happy()).containsExactly(new Product("teapot", 20), new Product("kettle", 35));
+        assertThat(endings.sad()).containsExactly("mug: expected a name and a price", "spoon,cheap: the price is not a number");
+        assertThat(endings.technicalFailures()).isEmpty();
     }
 }

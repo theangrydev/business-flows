@@ -1,0 +1,68 @@
+/*
+ * Copyright 2016-2017 Liam Williams <liam.williams@zoho.com>.
+ *
+ * This file is part of business-flows.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package api.examples;
+
+import io.github.theangrydev.businessflows.HappyPath;
+import org.junit.Test;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Shown in README.md.
+ */
+public class BookingExampleTest {
+
+    record Booking(String name, LocalDate day, int guests) { }
+
+    static class BookingForm {
+
+        HappyPath<Booking, List<String>> read(String name, String day, String guests) {
+            return HappyPath.combine(name(name), day(day), guests(guests), Booking::new);
+        }
+
+        private HappyPath<String, String> name(String text) {
+            return HappyPath.<String, String>happyPath(text)
+                    .ensure(name -> !name.isBlank(), name -> "name is empty");
+        }
+
+        private HappyPath<LocalDate, String> day(String text) {
+            return HappyPath.happyAttempt(() -> LocalDate.parse(text), failure -> text + " is not a date");
+        }
+
+        private HappyPath<Integer, String> guests(String text) {
+            return HappyPath.<Integer, String>happyAttempt(() -> Integer.parseInt(text), failure -> text + " is not a number")
+                    .ensure(guests -> guests <= 8, guests -> "no table for " + guests);
+        }
+    }
+
+    private final BookingForm form = new BookingForm();
+
+    @Test
+    public void allThePartsMakeABooking() {
+        assertThat(form.read("Ada", "2027-01-04", "2").getHappy()).isEqualTo(new Booking("Ada", LocalDate.of(2027, 1, 4), 2));
+    }
+
+    @Test
+    public void everyProblemIsReported() {
+        assertThat(form.read("", "Monday", "9").getSad()).containsExactly("name is empty", "Monday is not a date", "no table for 9");
+        assertThat(form.read("Ada", "2027-01-04", "two").getSad()).containsExactly("two is not a number");
+    }
+}

@@ -19,8 +19,10 @@ package io.github.theangrydev.businessflows;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 
-import static io.github.theangrydev.businessflows.ApiFeatureStability.STABLE;
+import static io.github.theangrydev.businessflows.ApiFeatureStability.*;
 import static io.github.theangrydev.businessflows.ApiVersionHistory.*;
 import static io.github.theangrydev.businessflows.TechnicalFailureCase.caught;
 import static java.util.Objects.requireNonNull;
@@ -89,6 +91,134 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
                 return technicalFailure(caught(technicalFailureDuringFailureMapping));
             }
         }
+    }
+
+    /**
+     * Start from an {@link Optional}, where it is a known kind of failure that there is nothing in it.
+     *
+     * @param optional The {@link Optional} that may hold the happy object to initiate the flow with
+     * @param ifEmpty  Produces the sad object to initiate the flow with if the {@link Optional} is empty
+     * @param <Happy>  The type of happy object the resulting {@link HappyPath} may represent
+     * @param <Sad>    The type of sad object the resulting {@link HappyPath} may represent
+     * @return A {@link HappyPath} that is happy if there is something in the {@link Optional}, else sad, or a technical
+     * failure if the sad object could not be produced
+     */
+    @ApiFeature(since = VERSION_11_1_0, stability = BETA)
+    static <Happy, Sad> HappyPath<Happy, Sad> fromOptional(Optional<Happy> optional, Attempt<Sad> ifEmpty) {
+        try {
+            if (requireNonNull(optional, "The optional given to 'fromOptional' is null").isPresent()) {
+                return happyPath(optional.get());
+            }
+            return sadPath(requireNonNull(ifEmpty.attempt(), "The attempt given to 'fromOptional' returned null"));
+        } catch (Exception technicalFailure) {
+            return technicalFailure(caught(technicalFailure));
+        }
+    }
+
+    /**
+     * Combine the happy objects of 2 flows that do not depend on each other.
+     *
+     * @param first    The first flow
+     * @param second   The second flow
+     * @param combiner Combines the happy objects, if all the flows are happy
+     * @param <First>  The type of happy object the first flow may represent
+     * @param <Second> The type of happy object the second flow may represent
+     * @param <Happy>  The type of happy object the resulting {@link HappyPath} may represent
+     * @param <Sad>    The type of sad object that each flow may represent
+     * @return A technical failure if any of the flows is (the first one, with the others added to it as suppressed
+     * exceptions), else sad with every sad object if any of the flows is sad, else the result of the combiner
+     */
+    @ApiFeature(since = VERSION_11_1_0, stability = BETA)
+    static <First, Second, Happy, Sad> HappyPath<Happy, List<Sad>> combine(
+            BusinessFlow<First, Sad> first,
+            BusinessFlow<Second, Sad> second,
+            Combiner2<First, Second, Happy> combiner) {
+        return CollectedEndings.combine(List.of(first, second),
+                () -> combiner.combine(first.getHappy(), second.getHappy()));
+    }
+
+    /**
+     * Combine the happy objects of 3 flows that do not depend on each other.
+     *
+     * @param first    The first flow
+     * @param second   The second flow
+     * @param third    The third flow
+     * @param combiner Combines the happy objects, if all the flows are happy
+     * @param <First>  The type of happy object the first flow may represent
+     * @param <Second> The type of happy object the second flow may represent
+     * @param <Third>  The type of happy object the third flow may represent
+     * @param <Happy>  The type of happy object the resulting {@link HappyPath} may represent
+     * @param <Sad>    The type of sad object that each flow may represent
+     * @return A technical failure if any of the flows is (the first one, with the others added to it as suppressed
+     * exceptions), else sad with every sad object if any of the flows is sad, else the result of the combiner
+     */
+    @ApiFeature(since = VERSION_11_1_0, stability = BETA)
+    static <First, Second, Third, Happy, Sad> HappyPath<Happy, List<Sad>> combine(
+            BusinessFlow<First, Sad> first,
+            BusinessFlow<Second, Sad> second,
+            BusinessFlow<Third, Sad> third,
+            Combiner3<First, Second, Third, Happy> combiner) {
+        return CollectedEndings.combine(List.of(first, second, third),
+                () -> combiner.combine(first.getHappy(), second.getHappy(), third.getHappy()));
+    }
+
+    /**
+     * Combine the happy objects of 4 flows that do not depend on each other.
+     *
+     * @param first    The first flow
+     * @param second   The second flow
+     * @param third    The third flow
+     * @param fourth   The fourth flow
+     * @param combiner Combines the happy objects, if all the flows are happy
+     * @param <First>  The type of happy object the first flow may represent
+     * @param <Second> The type of happy object the second flow may represent
+     * @param <Third>  The type of happy object the third flow may represent
+     * @param <Fourth> The type of happy object the fourth flow may represent
+     * @param <Happy>  The type of happy object the resulting {@link HappyPath} may represent
+     * @param <Sad>    The type of sad object that each flow may represent
+     * @return A technical failure if any of the flows is (the first one, with the others added to it as suppressed
+     * exceptions), else sad with every sad object if any of the flows is sad, else the result of the combiner
+     */
+    @ApiFeature(since = VERSION_11_1_0, stability = BETA)
+    static <First, Second, Third, Fourth, Happy, Sad> HappyPath<Happy, List<Sad>> combine(
+            BusinessFlow<First, Sad> first,
+            BusinessFlow<Second, Sad> second,
+            BusinessFlow<Third, Sad> third,
+            BusinessFlow<Fourth, Sad> fourth,
+            Combiner4<First, Second, Third, Fourth, Happy> combiner) {
+        return CollectedEndings.combine(List.of(first, second, third, fourth),
+                () -> combiner.combine(first.getHappy(), second.getHappy(), third.getHappy(), fourth.getHappy()));
+    }
+
+    /**
+     * Combine the happy objects of 5 flows that do not depend on each other.
+     *
+     * @param first    The first flow
+     * @param second   The second flow
+     * @param third    The third flow
+     * @param fourth   The fourth flow
+     * @param fifth    The fifth flow
+     * @param combiner Combines the happy objects, if all the flows are happy
+     * @param <First>  The type of happy object the first flow may represent
+     * @param <Second> The type of happy object the second flow may represent
+     * @param <Third>  The type of happy object the third flow may represent
+     * @param <Fourth> The type of happy object the fourth flow may represent
+     * @param <Fifth>  The type of happy object the fifth flow may represent
+     * @param <Happy>  The type of happy object the resulting {@link HappyPath} may represent
+     * @param <Sad>    The type of sad object that each flow may represent
+     * @return A technical failure if any of the flows is (the first one, with the others added to it as suppressed
+     * exceptions), else sad with every sad object if any of the flows is sad, else the result of the combiner
+     */
+    @ApiFeature(since = VERSION_11_1_0, stability = BETA)
+    static <First, Second, Third, Fourth, Fifth, Happy, Sad> HappyPath<Happy, List<Sad>> combine(
+            BusinessFlow<First, Sad> first,
+            BusinessFlow<Second, Sad> second,
+            BusinessFlow<Third, Sad> third,
+            BusinessFlow<Fourth, Sad> fourth,
+            BusinessFlow<Fifth, Sad> fifth,
+            Combiner5<First, Second, Third, Fourth, Fifth, Happy> combiner) {
+        return CollectedEndings.combine(List.of(first, second, third, fourth, fifth),
+                () -> combiner.combine(first.getHappy(), second.getHappy(), third.getHappy(), fourth.getHappy(), fifth.getHappy()));
     }
 
     /**
@@ -183,6 +313,20 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
     @SuppressWarnings("varargs")
     static <Happy, Sad> List<ActionThatMightFail<Happy, Sad>> actions(ActionThatMightFail<Happy, Sad>... actionsThatMightFail) {
         return Arrays.asList(actionsThatMightFail);
+    }
+
+    /**
+     * Check a condition that has to be true for the flow to stay happy.
+     *
+     * @param condition The condition to check if the underlying business case is happy
+     * @param reason    Produces the sad object if the condition is not true
+     * @return The same {@link HappyPath} if the condition is true; if it is not then a {@link HappyPath} that is now sad inside
+     */
+    @ApiFeature(since = VERSION_11_1_0, stability = BETA)
+    default HappyPath<Happy, Sad> ensure(Predicate<Happy> condition, Mapping<Happy, Sad> reason) {
+        return attempt(happy -> condition.test(happy)
+                ? PotentialFailure.success()
+                : PotentialFailure.failure(requireNonNull(reason.map(happy), "The reason given to 'ensure' returned null")));
     }
 
     /**

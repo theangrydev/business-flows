@@ -17,8 +17,10 @@
  */
 package io.github.theangrydev.businessflows;
 
+import static io.github.theangrydev.businessflows.ApiFeatureStability.BETA;
 import static io.github.theangrydev.businessflows.ApiFeatureStability.STABLE;
 import static io.github.theangrydev.businessflows.ApiVersionHistory.*;
+import static java.util.Objects.requireNonNull;
 
 /**
  * A {@link TechnicalFailure} is a {@link BusinessFlow} that is biased towards the result being an {@link Exception}.
@@ -124,6 +126,38 @@ public interface TechnicalFailure<Happy, Sad> extends BusinessFlow<Happy, Sad>, 
      */
     @ApiFeature(since = VERSION_2_5_0, stability = STABLE)
     SadPath<Happy, Sad> mapToSadPath(Attempt<Sad> mapping);
+
+    /**
+     * If the underlying business case is a technical failure of the given type, recover to a {@link Happy} path using
+     * the given recovery mapping. A technical failure of another type stays as it is.
+     *
+     * @param type       The type of technical failure to recover from, including its subtypes
+     * @param recovery   The recovery to apply to an existing technical failure of that type
+     * @param <Specific> The type of technical failure to recover from
+     * @return The result of applying the recovery to the existing technical failure, if applicable
+     */
+    @ApiFeature(since = VERSION_11_1_0, stability = BETA)
+    default <Specific extends Exception> HappyPath<Happy, Sad> recover(Class<Specific> type, Mapping<Specific, Happy> recovery) {
+        return then(failure -> type.isInstance(failure)
+                ? happyPath(requireNonNull(recovery.map(type.cast(failure)), "The recovery given to 'recover' returned null"))
+                : this).ifHappy();
+    }
+
+    /**
+     * If the underlying business case is a technical failure of the given type, map to a {@link Sad} path using the
+     * given mapping. A technical failure of another type stays as it is.
+     *
+     * @param type       The type of technical failure to map, including its subtypes
+     * @param mapping    The mapping to apply to an existing technical failure of that type
+     * @param <Specific> The type of technical failure to map
+     * @return The result of applying the mapping to the existing technical failure, if applicable
+     */
+    @ApiFeature(since = VERSION_11_1_0, stability = BETA)
+    default <Specific extends Exception> SadPath<Happy, Sad> mapToSadPath(Class<Specific> type, Mapping<Specific, Sad> mapping) {
+        return then(failure -> type.isInstance(failure)
+                ? sadPath(requireNonNull(mapping.map(type.cast(failure)), "The mapping given to 'mapToSadPath' returned null"))
+                : this).ifSad();
+    }
 
     /**
      * Take a look at the technical failure (if there really is one).
