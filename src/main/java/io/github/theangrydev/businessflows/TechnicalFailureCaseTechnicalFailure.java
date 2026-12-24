@@ -19,6 +19,8 @@ package io.github.theangrydev.businessflows;
 
 import java.util.Optional;
 
+import static java.util.Objects.requireNonNull;
+
 /**
  * A {@link TechnicalFailureCaseTechnicalFailure} is a {@link TechnicalFailure} that is actually a {@link TechnicalFailureCase}.
  */
@@ -41,54 +43,54 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
     @Override
     public TechnicalFailure<Happy, Sad> then(Mapping<Exception, TechnicalFailure<Happy, Sad>> action) {
         try {
-            return action.map(technicalFailure);
+            return requireNonNull(action.map(technicalFailure), "The action given to 'then' returned null");
         } catch (Exception e) {
-            return TechnicalFailure.technicalFailure(e);
+            return TechnicalFailure.technicalFailure(caught(e));
         }
     }
 
     @Override
     public TechnicalFailure<Happy, Sad> map(Mapping<Exception, Exception> mapping) {
         try {
-            return TechnicalFailure.technicalFailure(mapping.map(technicalFailure));
+            return TechnicalFailure.technicalFailure(requireNonNull(mapping.map(technicalFailure), "The mapping given to 'map' returned null"));
         } catch (Exception e) {
-            return TechnicalFailure.technicalFailure(e);
+            return TechnicalFailure.technicalFailure(caught(e));
         }
     }
 
     @Override
     public HappyPath<Happy, Sad> recover(Mapping<Exception, Happy> recovery) {
         try {
-            return HappyPath.happyPath(recovery.map(technicalFailure));
+            return HappyPath.happyPath(requireNonNull(recovery.map(technicalFailure), "The recovery given to 'recover' returned null"));
         } catch (Exception e) {
-            return HappyPath.technicalFailure(e);
+            return HappyPath.technicalFailure(caught(e));
         }
     }
 
     @Override
     public HappyPath<Happy, Sad> recover(Attempt<Happy> recovery) {
         try {
-            return HappyPath.happyPath(recovery.attempt());
+            return HappyPath.happyPath(requireNonNull(recovery.attempt(), "The recovery given to 'recover' returned null"));
         } catch (Exception e) {
-            return HappyPath.technicalFailure(e);
+            return HappyPath.technicalFailure(caught(e));
         }
     }
 
     @Override
     public SadPath<Happy, Sad> mapToSadPath(Mapping<Exception, Sad> mapping) {
         try {
-            return SadPath.sadPath(mapping.map(technicalFailure));
+            return SadPath.sadPath(requireNonNull(mapping.map(technicalFailure), "The mapping given to 'mapToSadPath' returned null"));
         } catch (Exception e) {
-            return SadPath.technicalFailure(e);
+            return SadPath.technicalFailure(caught(e));
         }
     }
 
     @Override
     public SadPath<Happy, Sad> mapToSadPath(Attempt<Sad> mapping) {
         try {
-            return SadPath.sadPath(mapping.attempt());
+            return SadPath.sadPath(requireNonNull(mapping.attempt(), "The mapping given to 'mapToSadPath' returned null"));
         } catch (Exception e) {
-            return SadPath.technicalFailure(e);
+            return SadPath.technicalFailure(caught(e));
         }
     }
 
@@ -98,7 +100,7 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
             peek.peek(technicalFailure);
             return this;
         } catch (Exception e) {
-            return TechnicalFailure.technicalFailure(e);
+            return TechnicalFailure.technicalFailure(caught(e));
         }
     }
 

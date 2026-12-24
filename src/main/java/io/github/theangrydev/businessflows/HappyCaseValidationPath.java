@@ -20,6 +20,9 @@ package io.github.theangrydev.businessflows;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.theangrydev.businessflows.TechnicalFailureCase.caught;
+import static java.util.Objects.requireNonNull;
+
 /**
  * A {@link HappyCaseValidationPath} is a {@link ValidationPath} that is actually a {@link HappyCase}.
  */
@@ -44,17 +47,17 @@ class HappyCaseValidationPath<Happy, Sad, SadAggregate> extends HappyCaseHappyPa
             if (validationFailures.isEmpty()) {
                 return ValidationPath.validationPathInto(happy, sadAggregateMapping);
             }
-            SadAggregate sadAggregate = sadAggregateMapping.map(validationFailures);
+            SadAggregate sadAggregate = requireNonNull(sadAggregateMapping.map(validationFailures), "The mapping of the validation failures returned null");
             return ValidationPath.validationFailure(sadAggregate);
         } catch (Exception technicalFailure) {
-            return ValidationPath.technicalFailure(technicalFailure);
+            return ValidationPath.technicalFailure(caught(technicalFailure));
         }
     }
 
     private List<Sad> validationFailures(List<? extends Validator<Happy, Sad>> validators) throws Exception {
         List<Sad> validationFailures = new ArrayList<>(validators.size());
         for (Validator<Happy, Sad> validator : validators) {
-            validator.attempt(happy).ifPresent(validationFailures::add);
+            requireNonNull(validator.attempt(happy), "A validator returned null").ifPresent(validationFailures::add);
         }
         return validationFailures;
     }

@@ -19,6 +19,9 @@ package io.github.theangrydev.businessflows;
 
 import java.util.Optional;
 
+import static io.github.theangrydev.businessflows.TechnicalFailureCase.caught;
+import static java.util.Objects.requireNonNull;
+
 /**
  * A {@link SadCaseSadPath} is a {@link SadPath} that is actually a {@link SadCase}.
  */
@@ -46,36 +49,36 @@ class SadCaseSadPath<Happy, Sad> extends SadCase<Happy, Sad> implements SadPath<
     @Override
     public <NewSad> SadPath<Happy, NewSad> then(Mapping<Sad, ? extends BusinessFlow<Happy, NewSad>> action) {
         try {
-            return action.map(sad).ifSad();
+            return requireNonNull(action.map(sad), "The action given to 'then' returned null").ifSad();
         } catch (Exception e) {
-            return SadPath.technicalFailure(e);
+            return SadPath.technicalFailure(caught(e));
         }
     }
 
     @Override
     public <NewSad> SadPath<Happy, NewSad> map(Mapping<Sad, NewSad> mapping) {
         try {
-            return SadPath.sadPath(mapping.map(sad));
+            return SadPath.sadPath(requireNonNull(mapping.map(sad), "The mapping given to 'map' returned null"));
         } catch (Exception e) {
-            return SadPath.technicalFailure(e);
+            return SadPath.technicalFailure(caught(e));
         }
     }
 
     @Override
     public HappyPath<Happy, Sad> recover(Mapping<Sad, Happy> recovery) {
         try {
-            return HappyPath.happyPath(recovery.map(sad));
+            return HappyPath.happyPath(requireNonNull(recovery.map(sad), "The recovery given to 'recover' returned null"));
         } catch (Exception e) {
-            return HappyPath.technicalFailure(e);
+            return HappyPath.technicalFailure(caught(e));
         }
     }
 
     @Override
     public HappyPath<Happy, Sad> recover(Attempt<Happy> recovery) {
         try {
-            return HappyPath.happyPath(recovery.attempt());
+            return HappyPath.happyPath(requireNonNull(recovery.attempt(), "The recovery given to 'recover' returned null"));
         } catch (Exception e) {
-            return HappyPath.technicalFailure(e);
+            return HappyPath.technicalFailure(caught(e));
         }
     }
 
@@ -85,7 +88,7 @@ class SadCaseSadPath<Happy, Sad> extends SadCase<Happy, Sad> implements SadPath<
             peek.peek(sad);
             return this;
         } catch (Exception e) {
-            return SadPath.technicalFailure(e);
+            return SadPath.technicalFailure(caught(e));
         }
     }
 }

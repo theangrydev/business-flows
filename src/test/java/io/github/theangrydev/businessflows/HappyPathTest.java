@@ -126,6 +126,13 @@ public class HappyPathTest {
     }
 
     @Test
+    public void happyAttemptThatReturnsNullIsGivenToTheFailureMapping() {
+        String sad = HappyPath.<Happy, String>happyAttempt(() -> null, Exception::getMessage).getSad();
+
+        assertThat(sad).isEqualTo("The attempt given to 'happyAttempt' returned null");
+    }
+
+    @Test
     public void happyAttemptThatFailsWithUncaughtExceptionAndUncaughtExceptionDuringSadMappingIsATechnicalFailure() {
         Exception exceptionDuringAttempt = new Exception();
 

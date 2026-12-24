@@ -33,6 +33,10 @@ There is no point in using this if your flows are "all or nothing". If there are
 ## Releases
 The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), to help you identify non backwards-compatible changes when you are upgrading.
 
+### 11.0.0 (not released yet)
+* A step that returns null is now a technical failure at that step, with a message that says which step it was, e.g. `The mapping given to 'map' returned null`. Before, `map(x -> null)` looked happy until `isHappy` or `toOptional` threw a `NullPointerException`. This is a breaking change if you relied on joining a null
+* When a step throws an `InterruptedException`, the thread is now left interrupted, so that the code further up can still find out that it was asked to stop. The result is a technical failure, as before
+
 ### 10.3.0
 * Added `BusinessFlow.isTechnicalFailure` method to complement the existing `isHappy` and `isSad` methods
 * Added `BusinessFlow.getTechnicalFailure` method to complement the existing `getHappy` and `getSad` methods

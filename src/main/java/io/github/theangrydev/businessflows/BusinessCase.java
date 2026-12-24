@@ -101,10 +101,8 @@ interface BusinessCase<Happy, Sad> {
      */
     @ApiFeature(since = VERSION_6_1_0, stability = STABLE)
     default <Result> Result join(Mapping<Happy, Result> happyJoiner, Mapping<Sad, Result> sadJoiner) throws IllegalStateException {
-        try {
-            return joinOrThrow(happyJoiner, sadJoiner);
-        } catch (Exception technicalFailure) {
+        return join(happyJoiner, sadJoiner, technicalFailure -> {
             throw new IllegalStateException(format("Exception caught when joining. Business case is: '%s'.", this), technicalFailure);
-        }
+        });
     }
 }
