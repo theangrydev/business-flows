@@ -161,7 +161,7 @@ public class PublicApiTest implements WithAssertions {
 
     private static List<Field> publicFields(Field[] allFields) {
         return publicElements(stream(allFields), Field::getModifiers)
-                .stream().filter(field -> !field.getName().endsWith("$jacocoData")) // JaCoCo instrumentation adds public fields
+                .stream().filter(field -> !field.isSynthetic()) // JaCoCo and PIT add public fields to measure coverage
                 .collect(toList());
     }
 
