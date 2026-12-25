@@ -26,6 +26,7 @@ import org.junit.runners.Parameterized.Parameters;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -53,6 +54,12 @@ public class InterruptTest {
                 step("happyAttempt", () -> HappyPath.<String, String>happyAttempt(() -> {throw new InterruptedException();})),
                 step("happyAttempt with a failure mapping", () -> HappyPath.<String, String>happyAttempt(() -> {throw new InterruptedException();}, e -> "sad")),
                 step("the failure mapping of happyAttempt", () -> HappyPath.<String, String>happyAttempt(() -> {throw new Exception();}, e -> {throw new InterruptedException();})),
+
+                step("fromOptional", () -> HappyPath.<String, String>fromOptional(Optional.empty(), () -> {throw new InterruptedException();})),
+                step("combine", () -> HappyPath.combine(happy(), happy(), (first, second) -> {throw new InterruptedException();})),
+                step("the reason of ensure", () -> happy().ensure(happy -> false, happy -> {throw new InterruptedException();})),
+                step("recover from a type", () -> technicalFailure().recover(Exception.class, e -> {throw new InterruptedException();})),
+                step("mapToSadPath from a type", () -> technicalFailure().mapToSadPath(Exception.class, e -> {throw new InterruptedException();})),
 
                 step("happy then", () -> happy().then(happy -> {throw new InterruptedException();})),
                 step("happy map", () -> happy().map(happy -> {throw new InterruptedException();})),

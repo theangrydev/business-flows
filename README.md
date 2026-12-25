@@ -68,10 +68,10 @@ There is no point in using this if your flows are "all or nothing". If there are
 <dependency>
     <groupId>io.github.theangrydev</groupId>
     <artifactId>business-flows</artifactId>
-    <version>11.0.0</version>
+    <version>11.1.0</version>
 </dependency>
 ```
-Version 11.0.0 needs Java 17 or later. For Java 8 to 16, use version 10.3.0.
+Version 11 needs Java 17 or later. For Java 8 to 16, use version 10.3.0.
 
 ## Examples
 Every piece of Java on this page is taken from a test that runs in every build. The examples below are in [src/test/java/api/examples](src/test/java/api/examples), with everything they need around them.
@@ -95,6 +95,25 @@ private PotentialFailure<String> hasAName(SignUp form) {
 ```
 An empty form gives "Please fix: name is empty, email is not valid, you must be 18 or over".
 
+### Build an object from parts that can each be wrong
+Each part is a flow of its own, with its own type. `combine` makes the booking if they are all happy, and otherwise keeps every reason.
+<!-- test: api/examples/BookingExampleTest.java -->
+```java
+HappyPath<Booking, List<String>> read(String name, String day, String guests) {
+    return HappyPath.combine(name(name), day(day), guests(guests), Booking::new);
+}
+
+private HappyPath<String, String> name(String text) {
+    return HappyPath.<String, String>happyPath(text)
+        .ensure(name -> !name.isBlank(), name -> "name is empty");
+}
+
+private HappyPath<LocalDate, String> day(String text) {
+    return HappyPath.happyAttempt(() -> LocalDate.parse(text), failure -> text + " is not a date");
+}
+```
+A form with no name, the day "Monday" and 9 guests gives "name is empty", "Monday is not a date" and "no table for 9".
+
 ### Take a payment, step by step
 Here the first refusal stops the flow. The sad side is an enum, so that callers can tell the refusals apart. The email is only sent after a successful charge.
 <!-- test: api/examples/CheckoutExampleTest.java -->
@@ -117,20 +136,12 @@ The sad side can be the response itself. A lost database connection becomes a 50
 <!-- test: api/examples/CustomerEndpointExampleTest.java -->
 ```java
 Response get(String id, String user) {
-    return HappyPath.<Optional<Customer>, Response>happyAttempt(() -> customers.find(id))
-        .then(found -> found.map(HappyPath::<Customer, Response>happyPath)
-            .orElse(HappyPath.sadPath(new Response(404, "No such customer"))))
-        .then(customer -> allowed(customer, user))
+    return HappyPath.happyPathAttempt(() -> fromOptional(customers.find(id), () -> new Response(404, "No such customer")))
+        .ensure(customer -> customer.owner().equals(user), customer -> new Response(403, "Not your customer"))
         .join(
             customer -> new Response(200, customer.name()),
             refusal -> refusal,
             technicalFailure -> new Response(500, "Please try again later"));
-}
-
-private HappyPath<Customer, Response> allowed(Customer customer, String user) {
-    return customer.owner().equals(user)
-        ? HappyPath.happyPath(customer)
-        : HappyPath.sadPath(new Response(403, "Not your customer"));
 }
 ```
 
@@ -159,16 +170,13 @@ HappyPath<Session, Problem> resume(String token) {
 ```
 
 ### Import a file without stopping at a bad line
-`consume` ends a flow when there is nothing to return. Each line goes to one of three lists.
+Each line is a flow, and `toEndings` sorts them into three lists: `happy()` has the products, `sad()` has the lines to correct, and `technicalFailures()` has anything that broke.
 <!-- test: api/examples/ImportExampleTest.java -->
 ```java
-void run(List<String> lines) {
-    for (String line : lines) {
-        parse(line).consume(
-            imported::add,
-            rejected::add,
-            failure -> failed.add(line + ": " + failure.getMessage()));
-    }
+Endings<Product, String> run(List<String> lines) {
+    return lines.stream()
+        .map(this::parse)
+        .collect(toEndings());
 }
 
 private HappyPath<Product, String> parse(String line) {
@@ -176,9 +184,12 @@ private HappyPath<Product, String> parse(String line) {
     if (columns.length != 2) {
         return HappyPath.sadPath(line + ": expected a name and a price");
     }
-    return HappyPath.happyAttempt(() -> new Product(columns[0], Integer.parseInt(columns[1])));
+    return HappyPath.happyAttempt(
+        () -> new Product(columns[0], Integer.parseInt(columns[1])),
+        failure -> line + ": the price is not a number");
 }
 ```
+To import all the lines or none, collect with `toHappyPath` instead. It is happy with every product, or sad with every reason.
 
 ### Test a flow
 `getHappy`, `getSad` and `getTechnicalFailure` throw if the flow ended another way, and the message says how it did end.
@@ -199,20 +210,41 @@ assertThat(purchase.getSad()).isEqualTo(Refusal.CARD_DECLINED);
 | Start with a value I already have | `HappyPath.happyPath(value)` |
 | Start with code that might throw | `HappyPath.happyAttempt(() -> ...)` |
 | Start with code that returns a flow and might throw | `HappyPath.happyPathAttempt(() -> ...)` |
+| Start with an `Optional` | `HappyPath.fromOptional(optional, () -> ...)` * |
+| Start with several flows, and make one object from them | `HappyPath.combine` * |
 | Change the value | `map` |
 | Run a step that returns a flow of its own | `then` |
-| Check something and keep the value | `attempt`, or `attemptAll` for a list |
-| Collect every problem, not just the first | `ValidationPath.validateAll` |
+| Check a condition | `ensure` * |
+| Run a check that returns a `PotentialFailure` | `attempt`, or `attemptAll` for a list |
+| Collect every problem with an object, not just the first | `ValidationPath.validateAll` |
 | Do something on the side, such as logging | `peek` |
 | Work on the sad side or the failure instead | `ifSad()`, `ifTechnicalFailure()` |
 | Get back to happy | `recover`, after one of those two |
+| Handle one type of exception and leave the rest | `ifTechnicalFailure().recover(IOException.class, ...)` or `.mapToSadPath(IOException.class, ...)` * |
 | End with a result | `join` |
 | End without a result | `consume` |
+| End a stream of flows | `.collect(toEndings())` or `.collect(toHappyPath())` * |
+
+\* From version 11.1.0. These are marked `BETA`, so they could still change.
 
 If a step throws, the flow becomes a technical failure at that step, and the steps after it are skipped. From 11.0.0 the same goes for a step that returns null.
 
+### Where did my exception go?
+A flow holds on to the exceptions it catches, so one that nobody ends can hide them. From 11.1.0 every exception that a flow catches is also logged at debug level, which is off by default. To see them, turn on debug for the logger `io.github.theangrydev.businessflows`. It uses Java's own `System.Logger`, so the messages go wherever your application sends those.
+
+This includes exceptions that the flow then recovers from, and their messages may contain personal data.
+
 ## Releases
 The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), to help you identify non backwards-compatible changes when you are upgrading.
+
+### 11.1.0
+Everything here is new, and nothing that was there before has changed. The new methods and types are marked `BETA`, so they could still change.
+* `FlowCollectors.toEndings` and `FlowCollectors.toHappyPath` collect a stream of flows, either sorted by how they ended or into one flow
+* `HappyPath.combine` makes one object from 2 to 5 flows of different types, or keeps every reason why it can't
+* `HappyPath.fromOptional` starts a flow that is sad if the `Optional` is empty
+* `HappyPath.ensure` checks a condition, with the reason to give if it isn't true
+* `TechnicalFailure.recover` and `TechnicalFailure.mapToSadPath` can handle one type of exception and leave the rest as they are
+* Every exception that a flow catches is logged at debug level, which is off by default
 
 ### 11.0.0
 * Java 17 is now the oldest version supported. Version 10.3.0 still works with Java 8

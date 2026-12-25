@@ -27,6 +27,8 @@ import java.util.function.Function;
  */
 class TechnicalFailureCase<Happy, Sad> implements BusinessCase<Happy, Sad> {
 
+    private static final System.Logger LOGGER = System.getLogger("io.github.theangrydev.businessflows");
+
     final Exception technicalFailure;
 
     TechnicalFailureCase(Exception technicalFailure) {
@@ -37,6 +39,7 @@ class TechnicalFailureCase<Happy, Sad> implements BusinessCase<Happy, Sad> {
      * Every step passes the {@link Exception} it catches through here, before turning it into a technical failure.
      * Throwing an {@link InterruptedException} clears the interrupt flag of the thread, so it has to be set again for
      * the code further up to find out that it was asked to stop.
+     * The exception is also logged at debug level, because a flow that nobody ends would hide it.
      *
      * @param exception The {@link Exception} that was just caught on this thread
      * @return The same {@link Exception}
@@ -45,6 +48,7 @@ class TechnicalFailureCase<Happy, Sad> implements BusinessCase<Happy, Sad> {
         if (exception instanceof InterruptedException) {
             Thread.currentThread().interrupt();
         }
+        LOGGER.log(System.Logger.Level.DEBUG, "Caught an exception in a business flow", exception);
         return exception;
     }
 

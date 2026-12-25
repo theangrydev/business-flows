@@ -236,6 +236,8 @@ public class PublicApiTest implements WithAssertions {
             "\n" +
             "public static final io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_11_0_0\n" +
             "\n" +
+            "public static final io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_11_1_0\n" +
+            "\n" +
             "public static final io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_1_0_0\n" +
             "\n" +
             "public static final io.github.theangrydev.businessflows.ApiVersionHistory io.github.theangrydev.businessflows.ApiVersionHistory.VERSION_2_3_0\n" +
@@ -309,6 +311,29 @@ public class PublicApiTest implements WithAssertions {
             "\n" +
             "Annotations:\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=5.0.0, stability=STABLE)]\n" +
+            "\n" +
+            "\n" +
+            "Class:\n" +
+            "public final class io.github.theangrydev.businessflows.FlowCollectors\n" +
+            "\n" +
+            "Generic Superclass:\n" +
+            "class java.lang.Object\n" +
+            "\n" +
+            "Generic Interfaces:\n" +
+            "[]\n" +
+            "\n" +
+            "Public Fields:\n" +
+            "\n" +
+            "\n" +
+            "Public Methods:\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public static <Happy,Sad> java.util.stream.Collector<io.github.theangrydev.businessflows.BusinessFlow<Happy, Sad>, ?, io.github.theangrydev.businessflows.Endings<Happy, Sad>> io.github.theangrydev.businessflows.FlowCollectors.toEndings()\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public static <Happy,Sad> java.util.stream.Collector<io.github.theangrydev.businessflows.BusinessFlow<Happy, Sad>, ?, io.github.theangrydev.businessflows.HappyPath<java.util.List<Happy>, java.util.List<Sad>>> io.github.theangrydev.businessflows.FlowCollectors.toHappyPath()\n" +
+            "\n" +
+            "Annotations:\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
             "\n" +
             "\n" +
             "Class:\n" +
@@ -422,6 +447,112 @@ public class PublicApiTest implements WithAssertions {
             "\n" +
             "\n" +
             "Class:\n" +
+            "public abstract interface io.github.theangrydev.businessflows.Combiner2<First,Second,Result>\n" +
+            "\n" +
+            "Generic Superclass:\n" +
+            "null\n" +
+            "\n" +
+            "Generic Interfaces:\n" +
+            "[]\n" +
+            "\n" +
+            "Public Fields:\n" +
+            "\n" +
+            "\n" +
+            "Public Methods:\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public abstract Result io.github.theangrydev.businessflows.Combiner2.combine(First,Second) throws java.lang.Exception\n" +
+            "\n" +
+            "Annotations:\n" +
+            "[@java.lang.FunctionalInterface(), @io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "\n" +
+            "\n" +
+            "Class:\n" +
+            "public abstract interface io.github.theangrydev.businessflows.Combiner3<First,Second,Third,Result>\n" +
+            "\n" +
+            "Generic Superclass:\n" +
+            "null\n" +
+            "\n" +
+            "Generic Interfaces:\n" +
+            "[]\n" +
+            "\n" +
+            "Public Fields:\n" +
+            "\n" +
+            "\n" +
+            "Public Methods:\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public abstract Result io.github.theangrydev.businessflows.Combiner3.combine(First,Second,Third) throws java.lang.Exception\n" +
+            "\n" +
+            "Annotations:\n" +
+            "[@java.lang.FunctionalInterface(), @io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "\n" +
+            "\n" +
+            "Class:\n" +
+            "public abstract interface io.github.theangrydev.businessflows.Combiner4<First,Second,Third,Fourth,Result>\n" +
+            "\n" +
+            "Generic Superclass:\n" +
+            "null\n" +
+            "\n" +
+            "Generic Interfaces:\n" +
+            "[]\n" +
+            "\n" +
+            "Public Fields:\n" +
+            "\n" +
+            "\n" +
+            "Public Methods:\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public abstract Result io.github.theangrydev.businessflows.Combiner4.combine(First,Second,Third,Fourth) throws java.lang.Exception\n" +
+            "\n" +
+            "Annotations:\n" +
+            "[@java.lang.FunctionalInterface(), @io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "\n" +
+            "\n" +
+            "Class:\n" +
+            "public abstract interface io.github.theangrydev.businessflows.Combiner5<First,Second,Third,Fourth,Fifth,Result>\n" +
+            "\n" +
+            "Generic Superclass:\n" +
+            "null\n" +
+            "\n" +
+            "Generic Interfaces:\n" +
+            "[]\n" +
+            "\n" +
+            "Public Fields:\n" +
+            "\n" +
+            "\n" +
+            "Public Methods:\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public abstract Result io.github.theangrydev.businessflows.Combiner5.combine(First,Second,Third,Fourth,Fifth) throws java.lang.Exception\n" +
+            "\n" +
+            "Annotations:\n" +
+            "[@java.lang.FunctionalInterface(), @io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "\n" +
+            "\n" +
+            "Class:\n" +
+            "public abstract interface io.github.theangrydev.businessflows.Endings<Happy,Sad>\n" +
+            "\n" +
+            "Generic Superclass:\n" +
+            "null\n" +
+            "\n" +
+            "Generic Interfaces:\n" +
+            "[]\n" +
+            "\n" +
+            "Public Fields:\n" +
+            "\n" +
+            "\n" +
+            "Public Methods:\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public abstract java.util.List<Happy> io.github.theangrydev.businessflows.Endings.happy()\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public abstract java.util.List<Sad> io.github.theangrydev.businessflows.Endings.sad()\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public abstract java.util.List<java.lang.Exception> io.github.theangrydev.businessflows.Endings.technicalFailures()\n" +
+            "\n" +
+            "Annotations:\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "\n" +
+            "\n" +
+            "Class:\n" +
             "public abstract interface io.github.theangrydev.businessflows.HappyPath<Happy,Sad>\n" +
             "\n" +
             "Generic Superclass:\n" +
@@ -449,8 +580,26 @@ public class PublicApiTest implements WithAssertions {
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=1.0.0, stability=STABLE)]\n" +
             "public abstract <NewHappy> io.github.theangrydev.businessflows.HappyPath<NewHappy, Sad> io.github.theangrydev.businessflows.HappyPath.then(io.github.theangrydev.businessflows.Mapping<Happy, ? extends io.github.theangrydev.businessflows.BusinessFlow<NewHappy, Sad>>)\n" +
             "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public default io.github.theangrydev.businessflows.HappyPath<Happy, Sad> io.github.theangrydev.businessflows.HappyPath.ensure(java.util.function.Predicate<Happy>,io.github.theangrydev.businessflows.Mapping<Happy, Sad>)\n" +
+            "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=3.1.1, stability=STABLE)]\n" +
             "public default io.github.theangrydev.businessflows.HappyPath<Happy, Sad> io.github.theangrydev.businessflows.HappyPath.ifHappy()\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public static <First,Second,Third,Fourth,Fifth,Happy,Sad> io.github.theangrydev.businessflows.HappyPath<Happy, java.util.List<Sad>> io.github.theangrydev.businessflows.HappyPath.combine(io.github.theangrydev.businessflows.BusinessFlow<First, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Second, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Third, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Fourth, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Fifth, Sad>,io.github.theangrydev.businessflows.Combiner5<First, Second, Third, Fourth, Fifth, Happy>)\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public static <First,Second,Third,Fourth,Happy,Sad> io.github.theangrydev.businessflows.HappyPath<Happy, java.util.List<Sad>> io.github.theangrydev.businessflows.HappyPath.combine(io.github.theangrydev.businessflows.BusinessFlow<First, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Second, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Third, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Fourth, Sad>,io.github.theangrydev.businessflows.Combiner4<First, Second, Third, Fourth, Happy>)\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public static <First,Second,Third,Happy,Sad> io.github.theangrydev.businessflows.HappyPath<Happy, java.util.List<Sad>> io.github.theangrydev.businessflows.HappyPath.combine(io.github.theangrydev.businessflows.BusinessFlow<First, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Second, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Third, Sad>,io.github.theangrydev.businessflows.Combiner3<First, Second, Third, Happy>)\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public static <First,Second,Happy,Sad> io.github.theangrydev.businessflows.HappyPath<Happy, java.util.List<Sad>> io.github.theangrydev.businessflows.HappyPath.combine(io.github.theangrydev.businessflows.BusinessFlow<First, Sad>,io.github.theangrydev.businessflows.BusinessFlow<Second, Sad>,io.github.theangrydev.businessflows.Combiner2<First, Second, Happy>)\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public static <Happy,Sad> io.github.theangrydev.businessflows.HappyPath<Happy, Sad> io.github.theangrydev.businessflows.HappyPath.fromOptional(java.util.Optional<Happy>,io.github.theangrydev.businessflows.Attempt<Sad>)\n" +
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=2.5.0, stability=STABLE)]\n" +
             "public static <Happy,Sad> io.github.theangrydev.businessflows.HappyPath<Happy, Sad> io.github.theangrydev.businessflows.HappyPath.happyAttempt(io.github.theangrydev.businessflows.Attempt<Happy>)\n" +
@@ -629,6 +778,12 @@ public class PublicApiTest implements WithAssertions {
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=7.3.0, stability=STABLE)]\n" +
             "public abstract io.github.theangrydev.businessflows.TechnicalFailure<Happy, Sad> io.github.theangrydev.businessflows.TechnicalFailure.throwItAsARuntimeException() throws java.lang.RuntimeException\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public default <Specific extends java.lang.Exception> io.github.theangrydev.businessflows.HappyPath<Happy, Sad> io.github.theangrydev.businessflows.TechnicalFailure.recover(java.lang.Class<Specific>,io.github.theangrydev.businessflows.Mapping<Specific, Happy>)\n" +
+            "\n" +
+            "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
+            "public default <Specific extends java.lang.Exception> io.github.theangrydev.businessflows.SadPath<Happy, Sad> io.github.theangrydev.businessflows.TechnicalFailure.mapToSadPath(java.lang.Class<Specific>,io.github.theangrydev.businessflows.Mapping<Specific, Sad>)\n" +
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=3.1.1, stability=STABLE)]\n" +
             "public default io.github.theangrydev.businessflows.TechnicalFailure<Happy, Sad> io.github.theangrydev.businessflows.TechnicalFailure.ifTechnicalFailure()\n" +

@@ -24,6 +24,7 @@ import org.junit.runners.Parameterized.Parameters;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,6 +53,13 @@ public class NullResultTest {
                 step("The attempt given to 'happyPathAttempt'", () -> HappyPath.<String, String>happyPathAttempt(() -> null)),
                 step("The attempt given to 'happyAttempt'", () -> HappyPath.<String, String>happyAttempt(() -> null)),
                 step("The failure mapping given to 'happyAttempt'", () -> HappyPath.<String, String>happyAttempt(() -> {throw new Exception();}, e -> null)),
+
+                step("The attempt given to 'fromOptional'", () -> HappyPath.<String, String>fromOptional(Optional.empty(), () -> null)),
+                step("The combiner given to 'combine'", () -> HappyPath.combine(happy(), happy(), (first, second) -> null)),
+
+                step("The reason given to 'ensure'", () -> happy().ensure(happy -> false, happy -> null)),
+                step("The recovery given to 'recover'", () -> technicalFailure().recover(Exception.class, e -> null)),
+                step("The mapping given to 'mapToSadPath'", () -> technicalFailure().mapToSadPath(Exception.class, e -> null)),
 
                 step("The action given to 'then'", () -> happy().then(happy -> null)),
                 step("The mapping given to 'map'", () -> happy().map(happy -> null)),
