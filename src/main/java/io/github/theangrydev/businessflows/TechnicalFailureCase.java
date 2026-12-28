@@ -22,6 +22,10 @@ import java.io.StringWriter;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import static io.github.theangrydev.businessflows.SuppressedExceptions.keep;
+import static java.lang.String.format;
+import static java.util.Collections.singletonList;
+
 /**
  * A {@link TechnicalFailureCase} is a {@link BusinessCase} that is actually in an unexpected exceptional state.
  */
@@ -50,6 +54,25 @@ class TechnicalFailureCase<Happy, Sad> implements BusinessCase<Happy, Sad> {
         }
         LOGGER.log(System.Logger.Level.DEBUG, "Caught an exception in a business flow", exception);
         return exception;
+    }
+
+    /**
+     * For a step that handles a technical failure and goes wrong itself. The flow ends with the new {@link Exception},
+     * and keeps the one that was being handled as a suppressed exception of it.
+     *
+     * @param exception The {@link Exception} that was just caught on this thread
+     * @param handled   The technical failure that was being handled
+     * @return The {@link Exception} that was just caught
+     */
+    static Exception caughtWhileHandling(Exception exception, Exception handled) {
+        return keep(caught(exception), singletonList(handled));
+    }
+
+    /**
+     * {@return what to throw if something is asked for that is not present, because of this technical failure}
+     */
+    IllegalStateException notPresent() {
+        return new IllegalStateException(format("Not present. This is: '%s'.", this), technicalFailure);
     }
 
     @Override

@@ -45,7 +45,7 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
         try {
             return requireNonNull(action.map(technicalFailure), "The action given to 'then' returned null");
         } catch (Exception e) {
-            return TechnicalFailure.technicalFailure(caught(e));
+            return TechnicalFailure.technicalFailure(caughtWhileHandling(e, technicalFailure));
         }
     }
 
@@ -54,7 +54,7 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
         try {
             return TechnicalFailure.technicalFailure(requireNonNull(mapping.map(technicalFailure), "The mapping given to 'map' returned null"));
         } catch (Exception e) {
-            return TechnicalFailure.technicalFailure(caught(e));
+            return TechnicalFailure.technicalFailure(caughtWhileHandling(e, technicalFailure));
         }
     }
 
@@ -63,7 +63,7 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
         try {
             return HappyPath.happyPath(requireNonNull(recovery.map(technicalFailure), "The recovery given to 'recover' returned null"));
         } catch (Exception e) {
-            return HappyPath.technicalFailure(caught(e));
+            return HappyPath.technicalFailure(caughtWhileHandling(e, technicalFailure));
         }
     }
 
@@ -72,7 +72,7 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
         try {
             return HappyPath.happyPath(requireNonNull(recovery.attempt(), "The recovery given to 'recover' returned null"));
         } catch (Exception e) {
-            return HappyPath.technicalFailure(caught(e));
+            return HappyPath.technicalFailure(caughtWhileHandling(e, technicalFailure));
         }
     }
 
@@ -81,7 +81,7 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
         try {
             return SadPath.sadPath(requireNonNull(mapping.map(technicalFailure), "The mapping given to 'mapToSadPath' returned null"));
         } catch (Exception e) {
-            return SadPath.technicalFailure(caught(e));
+            return SadPath.technicalFailure(caughtWhileHandling(e, technicalFailure));
         }
     }
 
@@ -90,7 +90,7 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
         try {
             return SadPath.sadPath(requireNonNull(mapping.attempt(), "The mapping given to 'mapToSadPath' returned null"));
         } catch (Exception e) {
-            return SadPath.technicalFailure(caught(e));
+            return SadPath.technicalFailure(caughtWhileHandling(e, technicalFailure));
         }
     }
 
@@ -100,7 +100,7 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
             peek.peek(technicalFailure);
             return this;
         } catch (Exception e) {
-            return TechnicalFailure.technicalFailure(caught(e));
+            return TechnicalFailure.technicalFailure(caughtWhileHandling(e, technicalFailure));
         }
     }
 

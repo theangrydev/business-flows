@@ -88,7 +88,7 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
             try {
                 return sadPath(requireNonNull(failureMapping.map(caught(technicalFailure)), "The failure mapping given to 'happyAttempt' returned null"));
             } catch (Exception technicalFailureDuringFailureMapping) {
-                return technicalFailure(caught(technicalFailureDuringFailureMapping));
+                return technicalFailure(TechnicalFailureCase.caughtWhileHandling(technicalFailureDuringFailureMapping, technicalFailure));
             }
         }
     }
