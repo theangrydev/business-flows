@@ -581,7 +581,7 @@ public class PublicApiTest implements WithAssertions {
             "public abstract <NewHappy> io.github.theangrydev.businessflows.HappyPath<NewHappy, Sad> io.github.theangrydev.businessflows.HappyPath.then(io.github.theangrydev.businessflows.Mapping<Happy, ? extends io.github.theangrydev.businessflows.BusinessFlow<NewHappy, Sad>>)\n" +
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=11.1.0, stability=BETA)]\n" +
-            "public default io.github.theangrydev.businessflows.HappyPath<Happy, Sad> io.github.theangrydev.businessflows.HappyPath.ensure(java.util.function.Predicate<Happy>,io.github.theangrydev.businessflows.Mapping<Happy, Sad>)\n" +
+            "public default io.github.theangrydev.businessflows.HappyPath<Happy, Sad> io.github.theangrydev.businessflows.HappyPath.ensure(java.util.function.Predicate<? super Happy>,io.github.theangrydev.businessflows.Mapping<Happy, Sad>)\n" +
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=3.1.1, stability=STABLE)]\n" +
             "public default io.github.theangrydev.businessflows.HappyPath<Happy, Sad> io.github.theangrydev.businessflows.HappyPath.ifHappy()\n" +
@@ -771,7 +771,7 @@ public class PublicApiTest implements WithAssertions {
             "public abstract io.github.theangrydev.businessflows.TechnicalFailure<Happy, Sad> io.github.theangrydev.businessflows.TechnicalFailure.peek(io.github.theangrydev.businessflows.Peek<java.lang.Exception>)\n" +
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=1.0.0, stability=STABLE)]\n" +
-            "public abstract io.github.theangrydev.businessflows.TechnicalFailure<Happy, Sad> io.github.theangrydev.businessflows.TechnicalFailure.then(io.github.theangrydev.businessflows.Mapping<java.lang.Exception, io.github.theangrydev.businessflows.TechnicalFailure<Happy, Sad>>)\n" +
+            "public abstract io.github.theangrydev.businessflows.TechnicalFailure<Happy, Sad> io.github.theangrydev.businessflows.TechnicalFailure.then(io.github.theangrydev.businessflows.Mapping<java.lang.Exception, ? extends io.github.theangrydev.businessflows.BusinessFlow<Happy, Sad>>)\n" +
             "\n" +
             "[@io.github.theangrydev.businessflows.ApiFeature(comments=, since=7.2.0, stability=STABLE)]\n" +
             "public abstract io.github.theangrydev.businessflows.TechnicalFailure<Happy, Sad> io.github.theangrydev.businessflows.TechnicalFailure.throwIt() throws java.lang.Exception\n" +

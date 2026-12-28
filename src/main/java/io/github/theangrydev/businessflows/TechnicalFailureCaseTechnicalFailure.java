@@ -41,9 +41,9 @@ class TechnicalFailureCaseTechnicalFailure<Happy, Sad> extends TechnicalFailureC
     }
 
     @Override
-    public TechnicalFailure<Happy, Sad> then(Mapping<Exception, TechnicalFailure<Happy, Sad>> action) {
+    public TechnicalFailure<Happy, Sad> then(Mapping<Exception, ? extends BusinessFlow<Happy, Sad>> action) {
         try {
-            return requireNonNull(action.map(technicalFailure), "The action given to 'then' returned null");
+            return requireNonNull(action.map(technicalFailure), "The action given to 'then' returned null").ifTechnicalFailure();
         } catch (Exception e) {
             return TechnicalFailure.technicalFailure(caughtWhileHandling(e, technicalFailure));
         }

@@ -19,6 +19,9 @@ package io.github.theangrydev.businessflows;
 
 import org.junit.Test;
 
+import java.util.Set;
+import java.util.function.Predicate;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class EnsureTest {
@@ -50,6 +53,14 @@ public class EnsureTest {
         HappyPath<Integer, String> flow = age(18).ensure(age -> {throw exception;}, age -> "sad");
 
         assertThat(flow.getTechnicalFailure()).isSameAs(exception);
+    }
+
+    @Test
+    public void theConditionCanBeAboutASuperType() {
+        Predicate<Object> isKnown = Set.of(18, 21)::contains;
+
+        assertThat(age(18).ensure(isKnown, age -> "unknown").getHappy()).isEqualTo(18);
+        assertThat(age(19).ensure(isKnown, age -> "unknown").getSad()).isEqualTo("unknown");
     }
 
     private static HappyPath<Integer, String> age(int age) {

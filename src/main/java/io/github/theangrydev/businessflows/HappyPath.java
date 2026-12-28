@@ -324,7 +324,7 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
      * @return The same {@link HappyPath} if the condition is true; if it is not then a {@link HappyPath} that is now sad inside
      */
     @ApiFeature(since = VERSION_11_1_0, stability = BETA)
-    default HappyPath<Happy, Sad> ensure(Predicate<Happy> condition, Mapping<Happy, Sad> reason) {
+    default HappyPath<Happy, Sad> ensure(Predicate<? super Happy> condition, Mapping<Happy, Sad> reason) {
         return attempt(happy -> condition.test(happy)
                 ? PotentialFailure.success()
                 : PotentialFailure.failure(requireNonNull(reason.map(happy), "The reason given to 'ensure' returned null")));
