@@ -91,6 +91,18 @@ public class BusinessFlowsTest implements WithAssertions {
     }
 
     @Test
+    public void validationPathKeepsEveryFailureInAList() {
+        Sad firstSad = new Sad();
+        Sad secondSad = new Sad();
+
+        List<Sad> actualSads = ValidationPath.<Happy, Sad>validationPath(new Happy())
+                .validateAll(ValidationPath.validators(happy -> failure(firstSad), happy -> failure(secondSad)))
+                .getSad();
+
+        assertThat(actualSads).containsExactly(firstSad, secondSad);
+    }
+
+    @Test
     public void validateWithMultiplePassesStaysHappy() {
         Happy originalHappy = new Happy();
 
