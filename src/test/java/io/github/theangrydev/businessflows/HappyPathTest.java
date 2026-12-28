@@ -231,6 +231,13 @@ public class HappyPathTest {
     }
 
     @Test
+    public void attemptAllWithNoListIsATechnicalFailure() {
+        HappyPath<Happy, Sad> flow = HappyPath.<Happy, Sad>happyPath(new Happy()).attemptAll(null);
+
+        assertThat(flow.getTechnicalFailure()).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
     public void attemptWithFailureTurnsSad() {
         Sad expectedSad = new Sad();
 

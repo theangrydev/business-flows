@@ -74,6 +74,24 @@ public class TechnicalFailureTest {
     }
 
     @Test
+    public void thenCanReturnAnyView() {
+        Happy happy = new Happy();
+        Sad sad = new Sad();
+        TechnicalFailure<Happy, Sad> technicalFailure = TechnicalFailure.technicalFailure(new Exception());
+
+        assertThat(technicalFailure.then(exception -> HappyPath.happyPath(happy)).getHappy()).isSameAs(happy);
+        assertThat(technicalFailure.then(exception -> SadPath.sadPath(sad)).getSad()).isSameAs(sad);
+    }
+
+    @Test
+    public void thenStillAcceptsAMappingToATechnicalFailure() {
+        Exception exception = new Exception();
+        Mapping<Exception, TechnicalFailure<Happy, Sad>> mapping = ignored -> TechnicalFailure.technicalFailure(exception);
+
+        assertThat(TechnicalFailure.<Happy, Sad>technicalFailure(new Exception()).then(mapping).get()).isSameAs(exception);
+    }
+
+    @Test
     public void technicalFailureMapToSadPath() {
         Sad sad = new Sad();
 

@@ -20,6 +20,7 @@ package io.github.theangrydev.businessflows;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.theangrydev.businessflows.TechnicalFailureCase.caught;
 import static java.util.Collections.unmodifiableList;
 import static java.util.Objects.requireNonNull;
 
@@ -39,7 +40,11 @@ record CollectedEndings<Happy, Sad>(List<Happy> happy, List<Sad> sad, List<Excep
     }
 
     void add(BusinessFlow<? extends Happy, ? extends Sad> flow) {
-        flow.consume(happy::add, sad::add, technicalFailures::add);
+        if (flow == null) {
+            technicalFailures.add(caught(new NullPointerException("One of the flows is null")));
+        } else {
+            flow.consume(happy::add, sad::add, technicalFailures::add);
+        }
     }
 
     CollectedEndings<Happy, Sad> addAll(CollectedEndings<Happy, Sad> later) {
@@ -66,15 +71,8 @@ record CollectedEndings<Happy, Sad>(List<Happy> happy, List<Sad> sad, List<Excep
 
     HappyPath<List<Happy>, List<Sad>> toHappyPath() {
         if (!technicalFailures.isEmpty()) {
-            return HappyPath.technicalFailure(firstTechnicalFailure());
+            return HappyPath.technicalFailure(SuppressedExceptions.join(technicalFailures));
         }
         return sad.isEmpty() ? HappyPath.happyPath(happy()) : HappyPath.sadPath(sad());
-    }
-
-    @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"}) // The same exception can't suppress itself
-    private Exception firstTechnicalFailure() {
-        Exception first = technicalFailures.get(0);
-        technicalFailures.stream().filter(other -> other != first).forEach(first::addSuppressed);
-        return first;
     }
 }

@@ -55,6 +55,15 @@ public class BusinessFlowsTest implements WithAssertions {
     }
 
     @Test
+    public void orElseBiasThatIsPresentReturnsIt() {
+        Happy expectedHappy = new Happy();
+
+        Happy actualHappy = HappyPath.happyPath(expectedHappy).orElse(new Happy());
+
+        assertThat(actualHappy).isSameAs(expectedHappy);
+    }
+
+    @Test
     public void orElseBiasThatIsNotPresentReturnsTheAlternative() {
         Happy expectedHappy = new Happy();
         Happy actualHappy = SadPath.<Happy, Sad>sadPath(new Sad()).ifHappy().orElse(expectedHappy);
@@ -77,6 +86,18 @@ public class BusinessFlowsTest implements WithAssertions {
 
         List<Sad> actualSads = ValidationPath.validateAll(new Happy(), happy -> failure(firstSad), happy -> failure(secondSad))
                 .ifSad().get();
+
+        assertThat(actualSads).containsExactly(firstSad, secondSad);
+    }
+
+    @Test
+    public void validationPathKeepsEveryFailureInAList() {
+        Sad firstSad = new Sad();
+        Sad secondSad = new Sad();
+
+        List<Sad> actualSads = ValidationPath.<Happy, Sad>validationPath(new Happy())
+                .validateAll(ValidationPath.validators(happy -> failure(firstSad), happy -> failure(secondSad)))
+                .getSad();
 
         assertThat(actualSads).containsExactly(firstSad, secondSad);
     }

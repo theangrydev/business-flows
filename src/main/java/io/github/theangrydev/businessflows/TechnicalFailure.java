@@ -79,7 +79,7 @@ public interface TechnicalFailure<Happy, Sad> extends BusinessFlow<Happy, Sad>, 
      * @return The result of applying the action to the existing technical failure, if applicable
      */
     @ApiFeature(since = VERSION_1_0_0, stability = STABLE)
-    TechnicalFailure<Happy, Sad> then(Mapping<Exception, TechnicalFailure<Happy, Sad>> action);
+    TechnicalFailure<Happy, Sad> then(Mapping<Exception, ? extends BusinessFlow<Happy, Sad>> action);
 
     /**
      * If the underlying business case is a technical failure, then apply the given mapping, otherwise do nothing to the

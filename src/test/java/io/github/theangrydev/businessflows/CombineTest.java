@@ -66,6 +66,22 @@ public class CombineTest {
     }
 
     @Test
+    public void aNullFlowIsATechnicalFailure() {
+        assertOneIsNull(HappyPath.combine(happy(), nullFlow(), (a, b) -> ""));
+        assertOneIsNull(HappyPath.combine(happy(), nullFlow(), happy(), (a, b, c) -> ""));
+        assertOneIsNull(HappyPath.combine(happy(), nullFlow(), happy(), happy(), (a, b, c, d) -> ""));
+        assertOneIsNull(HappyPath.combine(happy(), nullFlow(), happy(), happy(), happy(), (a, b, c, d, e) -> ""));
+    }
+
+    private static HappyPath<String, String> nullFlow() {
+        return null;
+    }
+
+    private static void assertOneIsNull(HappyPath<String, List<String>> combined) {
+        assertThat(combined.getTechnicalFailure()).isInstanceOf(NullPointerException.class).hasMessage("One of the flows is null");
+    }
+
+    @Test
     public void otherViewsCanBeCombinedToo() {
         HappyPath<String, List<String>> combined = HappyPath.combine(happy().ifSad(), happy().ifTechnicalFailure(), (a, b) -> a + b);
 

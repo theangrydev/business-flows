@@ -88,7 +88,7 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
             try {
                 return sadPath(requireNonNull(failureMapping.map(caught(technicalFailure)), "The failure mapping given to 'happyAttempt' returned null"));
             } catch (Exception technicalFailureDuringFailureMapping) {
-                return technicalFailure(caught(technicalFailureDuringFailureMapping));
+                return technicalFailure(TechnicalFailureCase.caughtWhileHandling(technicalFailureDuringFailureMapping, technicalFailure));
             }
         }
     }
@@ -133,7 +133,7 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
             BusinessFlow<First, Sad> first,
             BusinessFlow<Second, Sad> second,
             Combiner2<First, Second, Happy> combiner) {
-        return CollectedEndings.combine(List.of(first, second),
+        return CollectedEndings.combine(Arrays.asList(first, second),
                 () -> combiner.combine(first.getHappy(), second.getHappy()));
     }
 
@@ -158,7 +158,7 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
             BusinessFlow<Second, Sad> second,
             BusinessFlow<Third, Sad> third,
             Combiner3<First, Second, Third, Happy> combiner) {
-        return CollectedEndings.combine(List.of(first, second, third),
+        return CollectedEndings.combine(Arrays.asList(first, second, third),
                 () -> combiner.combine(first.getHappy(), second.getHappy(), third.getHappy()));
     }
 
@@ -186,7 +186,7 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
             BusinessFlow<Third, Sad> third,
             BusinessFlow<Fourth, Sad> fourth,
             Combiner4<First, Second, Third, Fourth, Happy> combiner) {
-        return CollectedEndings.combine(List.of(first, second, third, fourth),
+        return CollectedEndings.combine(Arrays.asList(first, second, third, fourth),
                 () -> combiner.combine(first.getHappy(), second.getHappy(), third.getHappy(), fourth.getHappy()));
     }
 
@@ -217,7 +217,7 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
             BusinessFlow<Fourth, Sad> fourth,
             BusinessFlow<Fifth, Sad> fifth,
             Combiner5<First, Second, Third, Fourth, Fifth, Happy> combiner) {
-        return CollectedEndings.combine(List.of(first, second, third, fourth, fifth),
+        return CollectedEndings.combine(Arrays.asList(first, second, third, fourth, fifth),
                 () -> combiner.combine(first.getHappy(), second.getHappy(), third.getHappy(), fourth.getHappy(), fifth.getHappy()));
     }
 
@@ -292,7 +292,8 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
     /**
      * Attempt several actions that might fail and be mapped to a {@link Sad} object.
      * The first action that fails will result in an early exit with the underlying sad case.
-     * The first technical failure encountered will result in a technical failure overall.
+     * The first technical failure encountered will result in a technical failure overall. That includes a list that is
+     * null.
      *
      * @param actionsThatMightFail The actions to apply if the underlying business case is happy
      * @return The same {@link HappyPath} if all the actions did not fail; if an action fails then a {@link HappyPath} that is now sad inside
@@ -323,7 +324,7 @@ public interface HappyPath<Happy, Sad> extends BusinessFlow<Happy, Sad>, WithOpt
      * @return The same {@link HappyPath} if the condition is true; if it is not then a {@link HappyPath} that is now sad inside
      */
     @ApiFeature(since = VERSION_11_1_0, stability = BETA)
-    default HappyPath<Happy, Sad> ensure(Predicate<Happy> condition, Mapping<Happy, Sad> reason) {
+    default HappyPath<Happy, Sad> ensure(Predicate<? super Happy> condition, Mapping<Happy, Sad> reason) {
         return attempt(happy -> condition.test(happy)
                 ? PotentialFailure.success()
                 : PotentialFailure.failure(requireNonNull(reason.map(happy), "The reason given to 'ensure' returned null")));

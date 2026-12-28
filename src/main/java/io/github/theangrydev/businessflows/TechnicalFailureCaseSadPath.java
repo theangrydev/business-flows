@@ -34,6 +34,11 @@ class TechnicalFailureCaseSadPath<Happy, Sad> extends TechnicalFailureCase<Happy
     }
 
     @Override
+    public Sad get() {
+        throw notPresent();
+    }
+
+    @Override
     public TechnicalFailure<Happy, Sad> ifTechnicalFailure() {
         return TechnicalFailure.technicalFailure(technicalFailure);
     }

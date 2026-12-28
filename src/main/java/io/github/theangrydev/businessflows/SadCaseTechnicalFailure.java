@@ -34,7 +34,7 @@ class SadCaseTechnicalFailure<Happy, Sad> extends SadCase<Happy, Sad> implements
     }
 
     @Override
-    public TechnicalFailure<Happy, Sad> then(Mapping<Exception, TechnicalFailure<Happy, Sad>> action) {
+    public TechnicalFailure<Happy, Sad> then(Mapping<Exception, ? extends BusinessFlow<Happy, Sad>> action) {
         return this;
     }
 
