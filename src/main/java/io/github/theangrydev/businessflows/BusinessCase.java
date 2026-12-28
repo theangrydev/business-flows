@@ -45,6 +45,7 @@ interface BusinessCase<Happy, Sad> {
 
     /**
      * Join to a common result type. No matter what the {@link BusinessCase} actually is, the result type is the same.
+     * If the happy or sad joiner throws an {@link Exception}, it goes to the technical failure joiner.
      *
      * @param happyJoiner            What to do if this is a {@link HappyCase}
      * @param sadJoiner              What to do if this is a {@link SadCase}
@@ -81,6 +82,8 @@ interface BusinessCase<Happy, Sad> {
 
     /**
      * Consume the underlying {@link BusinessCase}.
+     * If the happy or sad consumer throws an {@link Exception}, it goes to the technical failure consumer. So a
+     * technical failure here can also mean that everything went well until the consumer.
      *
      * @param happyConsumer            What to do if this is a {@link HappyCase}
      * @param sadConsumer              What to do if this is a {@link SadCase}

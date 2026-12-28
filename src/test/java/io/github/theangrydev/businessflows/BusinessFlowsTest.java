@@ -55,6 +55,15 @@ public class BusinessFlowsTest implements WithAssertions {
     }
 
     @Test
+    public void orElseBiasThatIsPresentReturnsIt() {
+        Happy expectedHappy = new Happy();
+
+        Happy actualHappy = HappyPath.happyPath(expectedHappy).orElse(new Happy());
+
+        assertThat(actualHappy).isSameAs(expectedHappy);
+    }
+
+    @Test
     public void orElseBiasThatIsNotPresentReturnsTheAlternative() {
         Happy expectedHappy = new Happy();
         Happy actualHappy = SadPath.<Happy, Sad>sadPath(new Sad()).ifHappy().orElse(expectedHappy);
