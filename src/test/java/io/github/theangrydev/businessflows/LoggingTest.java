@@ -27,6 +27,7 @@ import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -84,6 +85,26 @@ public class LoggingTest {
         assertThat(records.get(0).getLevel()).isEqualTo(Level.FINE);
         assertThat(records.get(0).getMessage()).isEqualTo("Caught an exception in a business flow");
         assertThat(records.get(0).getThrown()).isSameAs(exception);
+    }
+
+    @Test
+    public void aNullFlowInACollectionIsLogged() {
+        logger.setLevel(Level.FINE);
+
+        assertThat(Stream.of((HappyPath<String, String>) null).collect(FlowCollectors.toHappyPath()).isTechnicalFailure()).isTrue();
+
+        assertThat(records).hasSize(1);
+        assertThat(records.get(0).getThrown()).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    public void aNullListOfAttemptsIsLogged() {
+        logger.setLevel(Level.FINE);
+
+        assertThat(HappyPath.<String, String>happyPath("happy").attemptAll(null).isTechnicalFailure()).isTrue();
+
+        assertThat(records).hasSize(1);
+        assertThat(records.get(0).getThrown()).isInstanceOf(NullPointerException.class);
     }
 
     private static HappyPath<String, String> anExceptionInAFlow(Exception exception) {

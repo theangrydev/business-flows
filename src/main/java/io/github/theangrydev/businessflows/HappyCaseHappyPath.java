@@ -86,10 +86,14 @@ class HappyCaseHappyPath<Happy, Sad> extends HappyCase<Happy, Sad> implements Ha
 
     @Override
     public HappyPath<Happy, Sad> attemptAll(List<? extends ActionThatMightFail<Happy, Sad>> actionsThatMightFail) {
-        HappyPath<Happy, Sad> result = this;
-        for (ActionThatMightFail<Happy, Sad> actionThatMightFail : actionsThatMightFail) {
-            result = result.attempt(actionThatMightFail);
+        try {
+            HappyPath<Happy, Sad> result = this;
+            for (ActionThatMightFail<Happy, Sad> actionThatMightFail : actionsThatMightFail) {
+                result = result.attempt(actionThatMightFail);
+            }
+            return result;
+        } catch (Exception e) {
+            return HappyPath.technicalFailure(caught(e));
         }
-        return result;
     }
 }

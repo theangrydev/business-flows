@@ -109,6 +109,55 @@ public class FlowCollectorsTest {
         assertThat(first.getSuppressed()).isEmpty();
     }
 
+    @Test
+    public void theSameFlowsCollectedAgainDoNotAddTheirTechnicalFailuresAgain() {
+        List<HappyPath<Integer, String>> flows = List.of(broken(first), broken(second), broken(second));
+
+        assertThat(flows.stream().collect(toHappyPath()).getTechnicalFailure()).isSameAs(first);
+        assertThat(flows.stream().collect(toHappyPath()).getTechnicalFailure()).isSameAs(first);
+        assertThat(first.getSuppressed()).containsExactly(second);
+    }
+
+    @Test
+    public void technicalFailuresDoNotGoRoundInACircle() {
+        Exception wrapped = new Exception("wrapped", first);
+
+        assertThat(Stream.of(broken(first), broken(wrapped)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(first);
+        assertThat(first.getSuppressed()).isEmpty();
+        assertThat(Stream.of(broken(second), broken(first)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(second);
+        assertThat(Stream.of(broken(first), broken(second)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(first);
+        assertThat(first.getSuppressed()).isEmpty();
+    }
+
+    @Test
+    public void aTechnicalFailureThatIsSuppressedByAnEarlierOneIsNotAddedAgain() {
+        second.addSuppressed(first);
+        Exception third = new Exception("third");
+
+        assertThat(Stream.of(broken(third), broken(second), broken(first)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(third);
+        assertThat(third.getSuppressed()).containsExactly(second);
+    }
+
+    @Test(timeout = 20_000)
+    public void aLotOfTechnicalFailuresAreCollectedQuickly() {
+        HappyPath<List<Integer>, List<String>> all = IntStream.range(0, 100_000)
+                .mapToObj(number -> broken(new Exception("failure " + number)))
+                .collect(toHappyPath());
+
+        assertThat(all.getTechnicalFailure().getSuppressed()).hasSize(99_999);
+    }
+
+    @Test
+    public void aNullFlowIsATechnicalFailureAndTheOthersAreKept() {
+        Endings<Integer, String> endings = Stream.of(happy(1), null, sad("a")).collect(toEndings());
+
+        assertThat(endings.happy()).containsExactly(1);
+        assertThat(endings.sad()).containsExactly("a");
+        assertThat(endings.technicalFailures()).singleElement()
+                .isInstanceOf(NullPointerException.class)
+                .extracting(Exception::getMessage).isEqualTo("One of the flows is null");
+    }
+
     private static HappyPath<Integer, String> happy(int happy) {
         return HappyPath.happyPath(happy);
     }
