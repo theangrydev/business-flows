@@ -7,7 +7,7 @@
 
 A small Java library for code that can go right, go wrong for a reason you expect, or break. You write the steps in order, and say once what happens at each ending. It combines the Try monad and the Either monad, and it brings in no other libraries.
 
-[What it looks like](#what-does-it-look-like) | [When to use it](#when-should-i-use-it) | [How to get it](#how-to-get-it) | [Examples](#examples) | [Which method?](#which-method-do-i-want) | [Releases](#releases)
+[What it looks like](#what-does-it-look-like) | [When to use it](#when-should-i-use-it) | [How to get it](#how-to-get-it) | [Examples](#examples) | [Which method?](#which-method-do-i-want) | [Good to know](#good-to-know) | [Releases](#releases)
 
 ## What does it look like?
 Take a page that pays for an order. It can end in three ways:
@@ -131,6 +131,29 @@ private PotentialFailure<Refusal> isNotEmpty(Basket basket) {
 }
 ```
 
+### Use a value from an earlier step
+Each step is given the result of the one before it. If a later step needs more than that, put it inside, where the earlier value still has a name.
+<!-- test: api/examples/SeatExampleTest.java -->
+```java
+HappyPath<Ticket, String> buy(String seat, String card) {
+    return reserve(seat)
+        .then(reservation -> pay(card, reservation.price())
+            .map(receipt -> new Ticket(reservation.seat(), receipt)));
+}
+```
+
+### Join steps that give different kinds of reasons
+All the steps of one flow share a sad type. Here `town` gives an enum and `courier` gives a record, so each is turned into the text that the customer will see.
+<!-- test: api/examples/DeliveryExampleTest.java -->
+```java
+HappyPath<Integer, String> price(String postcode, int kilos) {
+    return town(postcode)
+        .ifSad().map(problem -> "we don't know that postcode").ifHappy()
+        .then(town -> courier(town, kilos)
+            .ifSad().map(tooHeavy -> "the limit is " + tooHeavy.limit() + " kg").ifHappy());
+}
+```
+
 ### Turn each ending into an HTTP response
 The sad side can be the response itself. A lost database connection becomes a 500 without a try and catch.
 <!-- test: api/examples/CustomerEndpointExampleTest.java -->
@@ -157,6 +180,18 @@ HappyPath<Double, String> rate(String currency) {
 }
 ```
 
+### Try one server after another
+Each `recover` only runs if everything before it failed.
+<!-- test: api/examples/DownloadExampleTest.java -->
+```java
+HappyPath<String, String> download(String file) {
+    return HappyPath.<String, String>happyAttempt(() -> main.fetch(file))
+        .ifTechnicalFailure().recover(failure -> mirror.fetch(file))
+        .ifTechnicalFailure().recover(failure -> archive.fetch(file));
+}
+```
+If all three are down, the flow ends with the exception from the archive. From 11.2.0 the earlier ones are kept as suppressed exceptions, so the stack trace shows all three.
+
 ### Recover from some sad endings, but not all
 An expired session is renewed. A banned user stays banned.
 <!-- test: api/examples/SessionExampleTest.java -->
@@ -168,6 +203,33 @@ HappyPath<Session, Problem> resume(String token) {
         .ifHappy();
 }
 ```
+
+### Wrap an old method that throws
+You don't have to change the old code. Name the exceptions that you expect, and they become sad. Any other exception is still a technical failure.
+<!-- test: api/examples/OldGatewayExampleTest.java -->
+```java
+HappyPath<String, Refusal> charge(String card) {
+    return HappyPath.<String, Refusal>happyAttempt(() -> oldGateway.charge(card))
+        .ifTechnicalFailure().mapToSadPath(CardDeclinedException.class, declined -> Refusal.CARD_DECLINED)
+        .ifTechnicalFailure().mapToSadPath(CardExpiredException.class, expired -> Refusal.CARD_EXPIRED)
+        .ifHappy();
+}
+```
+
+### Roll back a transaction
+Most transactions, such as Spring's `@Transactional`, only roll back if an exception comes out. A flow doesn't throw, so a sad one or a failed one would be committed. End it inside the transaction with `joinOrThrow`, which throws the technical failure, and throw something for the sad ending yourself.
+<!-- test: api/examples/TransferExampleTest.java -->
+```java
+String transfer(int amount, String from, String to) throws Exception {
+    return database.inTransaction(() ->
+        withdraw(amount, from)
+            .then(money -> deposit(money, to))
+            .joinOrThrow(
+                receipt -> receipt,
+                reason -> {throw new TransferRefusedException(reason);}));
+}
+```
+Spring also needs `@Transactional(rollbackFor = Exception.class)`, because it commits after a checked exception unless you say otherwise.
 
 ### Import a file without stopping at a bad line
 Each line is a flow, and `toEndings` sorts them into three lists: `happy()` has the products, `sad()` has the lines to correct, and `technicalFailures()` has anything that broke.
@@ -229,6 +291,13 @@ assertThat(purchase.getSad()).isEqualTo(Refusal.CARD_DECLINED);
 
 If a step throws, the flow becomes a technical failure at that step, and the steps after it are skipped. From 11.0.0 the same goes for a step that returns null.
 
+## Good to know
+* **The steps run straight away**, on the same thread. Nothing waits for `join`.
+* **Only an `Exception` is caught.** An `Error`, such as an `OutOfMemoryError` or a failed `assert`, goes straight through.
+* **The happy and sad functions of `join` and `consume` are covered too.** If one of them throws, the technical failure one runs, although the flow itself was happy or sad. So keep the work in the steps, and only build the result at the end.
+* **A step is only undone if you undo it.** If the second step fails, whatever the first one saved is still saved. See [Roll back a transaction](#roll-back-a-transaction).
+* **Sometimes Java can't work out the types.** `HappyPath.happyPath(basket)` says nothing about the sad type, so a step after it may not compile, with a message about `Object`. Name the types at the start: `HappyPath.<Basket, Refusal>happyPath(basket)`.
+
 ### Where did my exception go?
 A flow holds on to the exceptions it catches, so one that nobody ends can hide them. From 11.1.0 every exception that a flow catches is also logged at debug level, which is off by default. To see them, turn on debug for the logger `io.github.theangrydev.businessflows`. It uses Java's own `System.Logger`, so the messages go wherever your application sends those.
 
@@ -236,6 +305,14 @@ This includes exceptions that the flow then recovers from, and their messages ma
 
 ## Releases
 The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), to help you identify non backwards-compatible changes when you are upgrading.
+
+### 11.2.0
+Fixes for exceptions that went missing or came out of a flow that should have caught them. Code that uses 11.1.0 doesn't need to change.
+* If the code that handles a technical failure throws as well, the flow still ends with the new exception, and now keeps the first one as a suppressed exception of it. This covers `recover`, `mapToSadPath`, `map`, `then` and `peek` on `TechnicalFailure`, and the failure mapping given to `HappyPath.happyAttempt`. If this happens over and over, as when you recover in a loop, no more than the last 100 are kept
+* When `get`, `getHappy` or `getSad` throws because the flow is a technical failure, that failure is now the cause of the exception, so you can see where it came from
+* A null flow given to `HappyPath.combine`, `toEndings` or `toHappyPath`, and a null list given to `attemptAll`, are now technical failures. They used to throw a `NullPointerException` out of the flow
+* Collecting the same failed flows again with `toHappyPath` or `combine` no longer adds the same suppressed exceptions again
+* `TechnicalFailure.then` can return any view of a flow, such as a `HappyPath`, and `HappyPath.ensure` accepts a condition about a super type. The only code that has to change is a class of your own that implements `TechnicalFailure` or overrides `ensure`: copy the new parameter type
 
 ### 11.1.0
 Everything here is new, and nothing that was there before has changed. The new methods and types are marked `BETA`, so they could still change.
@@ -296,7 +373,7 @@ Everything here is new, and nothing that was there before has changed. The new m
 * Added `HappyPath.attemptAll` convenience method that is equivalent to multiple chained `attempt` calls
 
 ### 7.3.0
-* Added method `TechnicalFailure.throwItAsRuntimeException` that will throw a `RuntimeException` if the business case is a technical failure
+* Added method `TechnicalFailure.throwItAsARuntimeException` that will throw a `RuntimeException` if the business case is a technical failure
 
 ### 7.2.0
 * Added method `TechnicalFailure.throwIt` that will throw an `Exception` if the business case is a technical failure
@@ -310,10 +387,10 @@ Everything here is new, and nothing that was there before has changed. The new m
 * `TechnicalFailureCase.toString` now includes the stack trace
 
 ### 6.1.0
-* Added method `BusinessCase.toPotentialFalure` that turns a `BusinessCase` into a `PotentialFailure`
+* Added method `BusinessCase.toPotentialFailure` that turns a `BusinessCase` into a `PotentialFailure`
 
 ### 6.0.0
-* `ValidationPath` now has a `SadAggregate` type parameter that defaults to `List<Sad>` and can be used to map validation errors into an aggregate. ValidationPath now has a SadAggregate type parameter that defaults to List<Sad> and can be used to map validation errors into an aggregate. There are corresponding `validateInto` methods in `ValidationPath` that allow specifying a `Mapping` to a `SadAggregate` and `validate` methods that default to `List<Sad>`. This change is not backwards compatible
+* `ValidationPath` now has a `SadAggregate` type parameter that defaults to `List<Sad>` and can be used to map validation errors into an aggregate. There are corresponding `validateInto` methods in `ValidationPath` that allow specifying a `Mapping` to a `SadAggregate` and `validate` methods that default to `List<Sad>`. This change is not backwards compatible
 
 ### 5.1.2
 * Helper methods for `FieldValidator` to cope with the case that a common field name should be passed to validators so they can use the name in the validation message
@@ -325,7 +402,7 @@ Everything here is new, and nothing that was there before has changed. The new m
 * Updated javadoc and license headers
 
 ### 4.0.1
-* Inline methods to make debugging easier (closes [#1](https://github.com/theangrydev/business-flows/issues/2))
+* Inline methods to make debugging easier (closes [#1](https://github.com/theangrydev/business-flows/issues/1))
 * Removed varargs methods from `ValidationPath`. This change is not backwards compatible
 * Removed `andThen` methods from `Attempt` and `Mapping`. This change is not backwards compatible
 
