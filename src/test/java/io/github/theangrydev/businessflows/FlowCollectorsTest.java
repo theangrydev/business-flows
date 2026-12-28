@@ -119,14 +119,38 @@ public class FlowCollectorsTest {
     }
 
     @Test
-    public void technicalFailuresDoNotGoRoundInACircle() {
+    public void aTechnicalFailureThatWrapsTheFirstOneIsKept() {
         Exception wrapped = new Exception("wrapped", first);
 
         assertThat(Stream.of(broken(first), broken(wrapped)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(first);
-        assertThat(first.getSuppressed()).isEmpty();
-        assertThat(Stream.of(broken(second), broken(first)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(second);
-        assertThat(Stream.of(broken(first), broken(second)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(first);
-        assertThat(first.getSuppressed()).isEmpty();
+        assertThat(first.getSuppressed()).containsExactly(wrapped);
+    }
+
+    @Test
+    public void eitherOrderOfTheSameFlowsKeepsBothTechnicalFailures() {
+        for (int time = 0; time < 2; time++) {
+            assertThat(Stream.of(broken(first), broken(second)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(first);
+            assertThat(first.getSuppressed()).containsExactly(second);
+            assertThat(Stream.of(broken(second), broken(first)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(second);
+            assertThat(second.getSuppressed()).containsExactly(first);
+        }
+    }
+
+    @Test
+    public void aTechnicalFailureThatIsUsedAgainAndAgainStopsAtAHundredOthers() {
+        for (int time = 0; time < 1_000; time++) {
+            assertThat(Stream.of(broken(first), broken(new Exception("another"))).collect(toHappyPath()).isTechnicalFailure()).isTrue();
+        }
+
+        assertThat(first.getSuppressed()).hasSize(100);
+    }
+
+    @Test
+    public void technicalFailuresWithNoExceptionAreLeftOut() {
+        assertThat(Stream.of(broken(null), broken(first), broken(null), broken(second)).collect(toHappyPath()).getTechnicalFailure()).isSameAs(first);
+        assertThat(first.getSuppressed()).containsExactly(second);
+        assertThat(Stream.of(broken(null)).collect(toEndings()).technicalFailures()).hasSize(1);
+        assertThatThrownBy(() -> Stream.of(broken(null)).collect(toHappyPath()).getHappy()).isInstanceOf(NullPointerException.class);
     }
 
     @Test

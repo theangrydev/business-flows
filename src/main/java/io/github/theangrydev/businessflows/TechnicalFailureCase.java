@@ -24,7 +24,6 @@ import java.util.function.Function;
 
 import static io.github.theangrydev.businessflows.SuppressedExceptions.keep;
 import static java.lang.String.format;
-import static java.util.Collections.singletonList;
 
 /**
  * A {@link TechnicalFailureCase} is a {@link BusinessCase} that is actually in an unexpected exceptional state.
@@ -65,7 +64,7 @@ class TechnicalFailureCase<Happy, Sad> implements BusinessCase<Happy, Sad> {
      * @return The {@link Exception} that was just caught
      */
     static Exception caughtWhileHandling(Exception exception, Exception handled) {
-        return keep(caught(exception), singletonList(handled));
+        return keep(caught(exception), handled);
     }
 
     /**

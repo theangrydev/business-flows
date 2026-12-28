@@ -76,8 +76,10 @@ Version 11 needs Java 17 or later. For Java 8 to 16, use version 10.3.0.
 ## Examples
 Every piece of Java on this page is taken from a test that runs in every build. The examples below are in [src/test/java/api/examples](src/test/java/api/examples), with everything they need around them.
 
+The classes are all in the package `io.github.theangrydev.businessflows`. A method with no class in front of it is either part of the example or one of these static imports: `success` and `failure` from `PotentialFailure`, `fromOptional` from `HappyPath`, `validators` from `ValidationPath`, and `toEndings` from `FlowCollectors`.
+
 ### Check a sign-up form and report every problem at once
-All the validators in a round run, so the user sees the whole list. The second round, which might need a database, only runs if the first one passes.
+All the validators in a round run, so the user sees the whole list. The second round, which might need a database, only runs if the first one passes. If a validator throws, the whole result is a technical failure.
 <!-- test: api/examples/SignUpExampleTest.java -->
 ```java
 String submit(SignUp form) {
@@ -96,7 +98,7 @@ private PotentialFailure<String> hasAName(SignUp form) {
 An empty form gives "Please fix: name is empty, email is not valid, you must be 18 or over".
 
 ### Build an object from parts that can each be wrong
-Each part is a flow of its own, with its own type. `combine` makes the booking if they are all happy, and otherwise keeps every reason.
+Each part is a flow of its own, with its own type. `combine` makes the booking if they are all happy, and otherwise keeps every reason. If one of them is a technical failure, so is the result, without the reasons.
 <!-- test: api/examples/BookingExampleTest.java -->
 ```java
 HappyPath<Booking, List<String>> read(String name, String day, String guests) {
@@ -115,7 +117,7 @@ private HappyPath<LocalDate, String> day(String text) {
 A form with no name, the day "Monday" and 9 guests gives "name is empty", "Monday is not a date" and "no table for 9".
 
 ### Take a payment, step by step
-Here the first refusal stops the flow. The sad side is an enum, so that callers can tell the refusals apart. The email is only sent after a successful charge.
+Here the first refusal stops the flow. The sad side is an enum, so that callers can tell the refusals apart. The email is only sent after a successful charge. `peek` is a step like any other: if sending the email threw, the paid order would end as a technical failure, so catch the exception inside `peek` if that isn't what you want.
 <!-- test: api/examples/CheckoutExampleTest.java -->
 ```java
 HappyPath<Receipt, Refusal> buy(Basket basket) {
@@ -251,7 +253,7 @@ private HappyPath<Product, String> parse(String line) {
         failure -> line + ": the price is not a number");
 }
 ```
-To import all the lines or none, collect with `toHappyPath` instead. It is happy with every product, or sad with every reason.
+To import all the lines or none, collect with `toHappyPath` instead. It is happy with every product, or sad with every reason. If something broke, it is a technical failure, without the reasons.
 
 ### Test a flow
 `getHappy`, `getSad` and `getTechnicalFailure` throw if the flow ended another way, and the message says how it did end.
@@ -299,7 +301,7 @@ If a step throws, the flow becomes a technical failure at that step, and the ste
 * **Sometimes Java can't work out the types.** `HappyPath.happyPath(basket)` says nothing about the sad type, so a step after it may not compile, with a message about `Object`. Name the types at the start: `HappyPath.<Basket, Refusal>happyPath(basket)`.
 
 ### Where did my exception go?
-A flow holds on to the exceptions it catches, so one that nobody ends can hide them. From 11.1.0 every exception that a flow catches is also logged at debug level, which is off by default. To see them, turn on debug for the logger `io.github.theangrydev.businessflows`. It uses Java's own `System.Logger`, so the messages go wherever your application sends those.
+A flow holds on to the exceptions it catches, so one that nobody ends can hide them. From 11.1.0 every exception that a flow catches is also logged at debug level, which is off by default. To see them, turn on debug for the logger `io.github.theangrydev.businessflows`. It uses Java's own `System.Logger`, so the messages go wherever your application sends those. If you use Java's own logging, debug is called `FINE`, and the `ConsoleHandler` has a level of its own that must be `FINE` too.
 
 This includes exceptions that the flow then recovers from, and their messages may contain personal data.
 
@@ -308,10 +310,11 @@ The versioning scheme follows [Semantic Versioning 2.0.0](http://semver.org/), t
 
 ### 11.2.0
 Fixes for exceptions that went missing or came out of a flow that should have caught them. Code that uses 11.1.0 doesn't need to change.
-* If the code that handles a technical failure throws as well, the flow still ends with the new exception, and now keeps the first one as a suppressed exception of it. This covers `recover`, `mapToSadPath`, `map`, `then` and `peek` on `TechnicalFailure`, and the failure mapping given to `HappyPath.happyAttempt`. If this happens over and over, as when you recover in a loop, no more than the last 100 are kept
+* If the code that handles a technical failure throws as well, the flow still ends with the new exception, and now keeps the first one as a suppressed exception of it. This covers `recover`, `mapToSadPath`, `map`, `then` and `peek` on `TechnicalFailure`, and the failure mapping given to `HappyPath.happyAttempt`. An exception that was made with suppression turned off can't hold it
+* So that these can't fill the memory, an exception that has 100 suppressed ones is given no more, which matters if you keep one in a constant and throw it again and again. When you recover in a loop and it fails every time, the history starts again after 100
 * When `get`, `getHappy` or `getSad` throws because the flow is a technical failure, that failure is now the cause of the exception, so you can see where it came from
 * A null flow given to `HappyPath.combine`, `toEndings` or `toHappyPath`, and a null list given to `attemptAll`, are now technical failures. They used to throw a `NullPointerException` out of the flow
-* Collecting the same failed flows again with `toHappyPath` or `combine` no longer adds the same suppressed exceptions again
+* Collecting the same failed flows again with `toHappyPath` or `combine` no longer adds the same suppressed exceptions again, and a technical failure that has no exception no longer makes them throw
 * `TechnicalFailure.then` can return any view of a flow, such as a `HappyPath`, and `HappyPath.ensure` accepts a condition about a super type. The only code that has to change is a class of your own that implements `TechnicalFailure` or overrides `ensure`: copy the new parameter type
 
 ### 11.1.0

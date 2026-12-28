@@ -113,6 +113,26 @@ public class LostExceptionTest {
     }
 
     @Test
+    public void theCauseThatIsThrownOnItsOwnIsLeftAlone() {
+        Exception wrapped = new Exception("wrapped", first);
+
+        TechnicalFailure<String, String> flow = TechnicalFailure.<String, String>technicalFailure(wrapped).peek(failure -> {throw first;});
+
+        assertThat(flow.getTechnicalFailure()).isSameAs(first).hasNoSuppressedExceptions();
+    }
+
+    @Test
+    public void anExceptionThatIsThrownAgainAndAgainStopsAtAHundredOthers() {
+        for (int time = 0; time < 1_000; time++) {
+            HappyPath<String, String> flow = HappyPath.<String, String>happyAttempt(() -> {throw new IOException("another");})
+                    .ifTechnicalFailure().recover(failure -> {throw second;});
+            assertThat(flow.getTechnicalFailure()).isSameAs(second);
+        }
+
+        assertThat(second.getSuppressed()).hasSize(100);
+    }
+
+    @Test
     public void aTechnicalFailureWithNoExceptionHasNothingToKeep() {
         TechnicalFailure<String, String> flow = TechnicalFailure.<String, String>technicalFailure(null).peek(failure -> {throw second;});
 
@@ -120,7 +140,7 @@ public class LostExceptionTest {
     }
 
     @Test
-    public void aRecoveryInALoopKeepsTheLastHundredExceptionsAtMost() {
+    public void aRecoveryInALoopKeepsAHundredExceptionsAtMostAndThenStartsAgain() {
         assertThat(exceptionsKeptAfterAttempts(99)).isEqualTo(99);
         assertThat(exceptionsKeptAfterAttempts(100)).isEqualTo(100);
         assertThat(exceptionsKeptAfterAttempts(101)).isEqualTo(1);

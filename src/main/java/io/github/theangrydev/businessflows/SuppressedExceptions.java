@@ -20,6 +20,7 @@ package io.github.theangrydev.businessflows;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -29,34 +30,66 @@ import java.util.stream.Stream;
 final class SuppressedExceptions {
 
     /**
-     * Something that is tried again and again, such as a recovery in a loop, would otherwise hold on to every
-     * {@link Exception} there ever was.
+     * An {@link Exception} can live for as long as the program does, for example in a constant, and a recovery can be
+     * tried again and again in a loop. Without a limit, they would hold on to every {@link Exception} there ever was.
      */
-    private static final int LONGEST_CHAIN = 100;
+    private static final int ENOUGH = 100;
 
     private SuppressedExceptions() {
         // This class only has static methods
     }
 
     /**
-     * Add each of the other {@link Exception}s as a suppressed one, unless one of the two can already be found from the
-     * other, because it would then be there twice, or the two would go round in a circle.
+     * Keep the {@link Exception} that was being handled when a new one was thrown. Nothing is added if one of the two
+     * can already be found from the other: it would then be there twice, or the two would go round in a circle.
      *
-     * @param exception The {@link Exception} to end with
-     * @param others    The {@link Exception}s that would be lost
-     * @return The {@link Exception} to end with
+     * @param exception The new {@link Exception}
+     * @param handled   The {@link Exception} that would be lost
+     * @return The new {@link Exception}
      */
-    static Exception keep(Exception exception, List<Exception> others) {
-        Set<Throwable> kept = nothingFound();
-        findAll(exception, kept);
-        for (Exception other : others) {
-            Set<Throwable> found = nothingFound();
-            if (other != null && !kept.contains(other) && findAll(other, found) < LONGEST_CHAIN && !found.contains(exception)) {
-                exception.addSuppressed(other);
-                kept.addAll(found);
-            }
+    static Exception keep(Exception exception, Exception handled) {
+        Set<Throwable> behindHandled = nothingFound();
+        boolean shortEnough = findAll(handled, behindHandled) < ENOUGH;
+        if (handled != null && shortEnough && hasRoom(exception) && !behindHandled.contains(exception)) {
+            add(handled, exception, everythingFrom(exception));
         }
         return exception;
+    }
+
+    /**
+     * Join several technical failures. Those that can already be found from the first one are not added again.
+     *
+     * @param technicalFailures The {@link Exception}s, which can include null
+     * @return The first one that is not null, with the others added to it as suppressed exceptions
+     */
+    static Exception join(List<Exception> technicalFailures) {
+        List<Exception> known = technicalFailures.stream().filter(Objects::nonNull).toList();
+        if (known.isEmpty()) {
+            return null;
+        }
+        Exception first = known.get(0);
+        if (hasRoom(first)) {
+            Set<Throwable> kept = everythingFrom(first);
+            known.forEach(other -> add(other, first, kept));
+        }
+        return first;
+    }
+
+    private static boolean hasRoom(Exception exception) {
+        return exception.getSuppressed().length < ENOUGH;
+    }
+
+    private static void add(Exception other, Exception exception, Set<Throwable> kept) {
+        if (!kept.contains(other)) {
+            exception.addSuppressed(other);
+            findAll(other, kept);
+        }
+    }
+
+    private static Set<Throwable> everythingFrom(Exception exception) {
+        Set<Throwable> found = nothingFound();
+        findAll(exception, found);
+        return found;
     }
 
     private static Set<Throwable> nothingFound() {

@@ -20,7 +20,6 @@ package io.github.theangrydev.businessflows;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.theangrydev.businessflows.SuppressedExceptions.keep;
 import static io.github.theangrydev.businessflows.TechnicalFailureCase.caught;
 import static java.util.Collections.unmodifiableList;
 import static java.util.Objects.requireNonNull;
@@ -72,7 +71,7 @@ record CollectedEndings<Happy, Sad>(List<Happy> happy, List<Sad> sad, List<Excep
 
     HappyPath<List<Happy>, List<Sad>> toHappyPath() {
         if (!technicalFailures.isEmpty()) {
-            return HappyPath.technicalFailure(keep(technicalFailures.get(0), technicalFailures));
+            return HappyPath.technicalFailure(SuppressedExceptions.join(technicalFailures));
         }
         return sad.isEmpty() ? HappyPath.happyPath(happy()) : HappyPath.sadPath(sad());
     }
