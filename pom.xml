@@ -59,7 +59,7 @@
         <maven.compiler.failOnWarning>true</maven.compiler.failOnWarning>
         <skipTests>false</skipTests>
         <error.prone.version>2.54.0</error.prone.version>
-        <pmd.version>7.30.0</pmd.version>
+        <pmd.version>7.31.0</pmd.version>
     </properties>
 
     <dependencies>
@@ -169,6 +169,7 @@
                     <verbose>true</verbose>
                     <printFailingErrors>true</printFailingErrors>
                     <linkXRef>false</linkXRef>
+                    <targetJdk>${maven.compiler.release}</targetJdk>
                     <rulesets>
                         <ruleset>${project.basedir}/pmd/pmd-ruleset.xml</ruleset>
                     </rulesets>
@@ -243,7 +244,7 @@
             <plugin>
                 <groupId>org.pitest</groupId>
                 <artifactId>pitest-maven</artifactId>
-                <version>1.31.0</version>
+                <version>1.31.1</version>
                 <configuration>
                     <skip>${skipTests}</skip>
                     <threads>1</threads>
@@ -292,7 +293,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
-                <version>3.7.0</version>
+                <version>3.8.0</version>
                 <executions>
                     <execution>
                         <id>enforce-sensible-dependency-resolution</id>
@@ -456,7 +457,7 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-source-plugin</artifactId>
-                        <version>3.4.0</version>
+                        <version>3.5.0</version>
                         <executions>
                             <execution>
                                 <id>attach-sources</id>
