@@ -68,7 +68,7 @@ There is no point in using this if your flows are "all or nothing". If there are
 <dependency>
     <groupId>io.github.theangrydev</groupId>
     <artifactId>business-flows</artifactId>
-    <version>11.1.0</version>
+    <version>11.2.0</version>
 </dependency>
 ```
 Version 11 needs Java 17 or later. For Java 8 to 16, use version 10.3.0.
